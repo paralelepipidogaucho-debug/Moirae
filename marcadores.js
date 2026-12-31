@@ -141,7 +141,7 @@ async function sincronizar() {
   }
 }
 
-OBR.onReady(async () => {
+async function iniciarMarcadores() {
   const [id, role, connectionId] = await Promise.all([
     OBR.player.getId(), OBR.player.getRole(), OBR.player.getConnectionId()
   ]);
@@ -161,4 +161,7 @@ OBR.onReady(async () => {
     agendar();
   });
   agendar();
-});
+}
+
+if (OBR.isReady) iniciarMarcadores();
+else OBR.onReady(iniciarMarcadores);
