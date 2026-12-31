@@ -133,7 +133,8 @@ async function reconciliar(item, existentes, emojis, ciclo) {
 
   let limites;
   try {
-    [limites] = await OBR.scene.items.getItemBounds([item.id]);
+    // getItemBounds devolve um único BoundingBox, não um array.
+    limites = await OBR.scene.items.getItemBounds([item.id]);
   } catch (err) {
     log("getItemBounds falhou", item.id, err);
     throw err;
@@ -319,12 +320,12 @@ async function sincronizar() {
         falhou = true;
         bloqueioToken.set(item.id, Date.now() + 400);
         sincronizados.delete(item.id);
-        log("erro ao reconciliar token", item.id, err);
+        console.warn("[Moirae:marcadores] erro ao reconciliar token", item.id, err);
       }
     }
   } catch (err) {
     falhou = true;
-    log("erro geral em sincronizar", err);
+    console.warn("[Moirae:marcadores] erro geral em sincronizar", err);
   } finally {
     emCurso = false;
     if (!falhou) tentativas = 0;
