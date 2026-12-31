@@ -7,6 +7,14 @@ const log = (...args) => {
   if (DEBUG) console.debug("[Moirae:marcadores]", ...args);
 };
 
+// Cada nível fica em uma camada do Owlbear, para a ordem não depender do zIndex:
+// fundos embaixo, cores no meio e números por cima.
+function camada(tipo) {
+  if (/(-numero|-texto)$|^letras-|^condicoes$/.test(tipo)) return "TEXT";
+  if (/-fundo$|^temp-anel$|^marcas-desligadas$/.test(tipo)) return "ATTACHMENT";
+  return "NOTE";
+}
+
 function criarMarcadores(item, limites, emojis, ordemBase) {
   const ficha = item.metadata?.[CHAVE];
   if (!ficha) return [];
@@ -18,7 +26,7 @@ function criarMarcadores(item, limites, emojis, ordemBase) {
     marcadores.push(
       construtor
         .attachedTo(item.id)
-        .layer("ATTACHMENT")
+        .layer(camada(tipo))
         .locked(true)
         .disableHit(true)
         .disableAttachmentBehavior(["ROTATION"])
@@ -33,6 +41,8 @@ function criarMarcadores(item, limites, emojis, ordemBase) {
 
   const formas = desenhar(ficha, { largura: width, altura: height }) || [];
   for (const forma of formas) {
+    // O contorno da vida temporária é só traço, para não cobrir a barra.
+    const anel = forma.tipo === "temp-anel";
     adicionar(
       forma.tipo,
       forma.nome,
@@ -40,10 +50,10 @@ function criarMarcadores(item, limites, emojis, ordemBase) {
         .commands(forma.comandos)
         .position({ x: min.x, y: min.y })
         .fillColor(forma.cor)
-        .fillOpacity(forma.opacidade)
-        .strokeColor(forma.contorno)
-        .strokeWidth(forma.traco)
-        .strokeOpacity(forma.traco ? 1 : 0)
+        .fillOpacity(anel ? 0 : forma.opacidade)
+        .strokeColor(anel ? forma.cor : forma.contorno)
+        .strokeWidth(anel ? Math.min(width, height) * 0.056 : forma.traco)
+        .strokeOpacity(anel || forma.traco ? 1 : 0)
     );
   }
 
@@ -95,6 +105,7 @@ async function reconciliar(item, existentes, emojis, ciclo) {
   const arredondar = (n) => Math.round(n * 100) / 100;
   const assinatura = resumir(
     JSON.stringify([
+      "camadas", // força o redesenho dos marcadores antigos
       desenhar(item.metadata[CHAVE], { largura: width, altura: height }),
       sinaisCondicoes(item.metadata[CHAVE], emojis),
       [min.x, min.y, width, height].map(arredondar),
