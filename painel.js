@@ -470,15 +470,16 @@ $("#manifesto").value = new URL("manifest.json", location.href).href;
   };
 }
 
-if (demo) iniciarDemonstracao();
-else {
-  OBR.onReady(() => {
-    OBR.room.onMetadataChange(lerEmojis);
-    OBR.room.getMetadata().then(lerEmojis).catch(() => {});
-    OBR.player.onChange(agendarAtualizacao);
-    OBR.scene.items.onChange(agendarAtualizacao);
-    OBR.scene.onReadyChange(atualizar);
-    atualizar();
-  });
+function iniciarOwlbear() {
+  OBR.room.onMetadataChange(lerEmojis);
+  OBR.room.getMetadata().then(lerEmojis).catch(() => {});
+  OBR.player.onChange(agendarAtualizacao);
+  OBR.scene.items.onChange(agendarAtualizacao);
+  OBR.scene.onReadyChange(atualizar);
+  atualizar();
 }
+
+if (demo) iniciarDemonstracao();
+else if (OBR.isReady) iniciarOwlbear();
+else OBR.onReady(iniciarOwlbear);
 habilitar();
