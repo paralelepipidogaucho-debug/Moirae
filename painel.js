@@ -10,7 +10,6 @@ import { mostrarPrevia } from "./previa.js";
 const $ = seletor => document.querySelector(seletor);
 const todos = seletor => [...document.querySelectorAll(seletor)];
 const modos = todos("[data-modo]");
-// Fora do Owlbear o painel edita personagens de exemplo, só na memória da página.
 const demo = !OBR.isAvailable;
 let id = null;
 let dados = {};
@@ -30,6 +29,7 @@ const botao = (texto, onclick, extras) => criar("button", { type: "button", oncl
 
 function estado(seletor, texto = "", tipo = "") {
   const elemento = $(seletor);
+  if (!elemento) return;
   elemento.textContent = texto;
   elemento.dataset.tipo = tipo;
   elemento.hidden = !texto;
@@ -45,8 +45,6 @@ function escrever(campo, valor, forcar) {
   if (forcar || campo !== document.activeElement) campo.value = valor ?? "";
 }
 
-// ---- Construção dos controles ---------------------------------------------
-
 function ligarCampo(campo) {
   campo.onchange = () => {
     if (campo.type === "text") return salvar({ [campo.dataset.k]: campo.value });
@@ -59,9 +57,9 @@ function ligarCampo(campo) {
 todos("[data-k]").forEach(ligarCampo);
 
 for (const [chave, modelo] of Object.entries(SISTEMAS)) {
-  $("#sistema").append(criar("option", { value: chave }, modelo.nome));
+  $("#sistema")?.append(criar("option", { value: chave }, modelo.nome));
 }
-$("#sistema").onchange = evento => trocarSistema(evento.target.value);
+if ($("#sistema")) $("#sistema").onchange = evento => trocarSistema(evento.target.value);
 
 modos.forEach(item => { item.onclick = () => salvar({ visibilidade: item.dataset.modo }); });
 
@@ -71,11 +69,11 @@ for (const nome of CONDICOES) {
     return { cond: cond.includes(nome) ? cond.filter(outra => outra !== nome) : [...cond, nome] };
   }));
   item.dataset.cond = nome;
-  $("#cond").append(item);
+  $("#cond")?.append(item);
 }
 
 for (let i = 0; i < 7; i++) {
-  $("#quadros").append(botao("", () => salvar(ficha => {
+  $("#quadros")?.append(botao("", () => salvar(ficha => {
     const quadros = vitalidade(ficha);
     quadros[i] = (quadros[i] + 1) % DANOS.length;
     return { vitalidade: quadros };
@@ -89,7 +87,7 @@ DANOS.forEach(({ nome }, tipo) => {
     mostrarTipoDano();
   });
   item.dataset.dano = tipo;
-  $("#tipos-dano").append(item);
+  $("#tipos-dano")?.append(item);
 });
 function mostrarTipoDano() {
   todos("[data-dano]").forEach(item => item.setAttribute("aria-pressed", Number(item.dataset.dano) === tipoDano));
@@ -109,7 +107,7 @@ for (const { chave, nome } of REGIOES) {
   };
   const medida = criar("div", { className: "medida" }, criar("i"));
   medida.dataset.regiao = chave;
-  $("#regioes").append(criar("div", { className: "regiao" },
+  $("#regioes")?.append(criar("div", { className: "regiao" },
     criar("fieldset", {},
       criar("legend", {}, nome),
       criar("div", { className: "valores" },
@@ -124,7 +122,7 @@ for (const { nome, efeito } of MARCAS_MOJUBA) {
     return { marcas: marcas.includes(nome) ? marcas.filter(outra => outra !== nome) : [...marcas, nome] };
   }));
   item.dataset.marca = nome;
-  $("#marcas").append(item);
+  $("#marcas")?.append(item);
 }
 
 for (const nome of Object.keys(EMOJIS)) {
@@ -140,15 +138,13 @@ for (const nome of Object.keys(EMOJIS)) {
       estado("#estado-ficha", "Não foi possível atualizar os emojis da sala.", "erro");
     }
   };
-  $("#emojis").append(criar("label", {}, nome, campo));
+  $("#emojis")?.append(criar("label", {}, nome, campo));
 }
 
 function lerEmojis(meta) {
   for (const campo of todos("[data-emoji]")) escrever(campo, meta[SALA]?.[campo.dataset.emoji] || EMOJIS[campo.dataset.emoji]);
 }
 
-// Trilha de pontos clicáveis (Vontade, Sangue, Axé, Ejó). Devolve a função que
-// atualiza a tela sem recriar os botões, para não perder o foco do teclado.
 function criarTrilha(trilha) {
   const mudar = calcular => salvar(ficha => {
     const { atual, max } = lerTrilha(ficha, trilha);
@@ -164,7 +160,7 @@ function criarTrilha(trilha) {
     maximo.value = novo;
     salvar(ficha => ({ [trilha.max]: novo, [trilha.chave]: Math.min(novo, lerTrilha(ficha, trilha).atual) }));
   };
-  $("#trilhas").append(criar("div", { className: "trilha" },
+  $("#trilhas")?.append(criar("div", { className: "trilha" },
     criar("div", { className: "legenda-barra" }, criar("span", {}, `${trilha.rotulo} `, valor), criar("label", {}, "Máx.", maximo)),
     criar("div", { className: "controle" },
       botao("−", () => mudar(atual => atual - 1), { ariaLabel: `Gastar 1 de ${trilha.rotulo}` }), pontos,
@@ -186,8 +182,6 @@ function criarTrilha(trilha) {
   };
 }
 
-// ---- Tela -----------------------------------------------------------------
-
 let trilhasAtivas = [];
 
 function rotulosVisibilidade(modelo) {
@@ -201,28 +195,30 @@ function rotulosVisibilidade(modelo) {
 function mostrarSistema(tipo, modelo) {
   tipoRenderizado = tipo;
   for (const bloco of todos("[data-formato]")) bloco.hidden = !bloco.dataset.formato.split(" ").includes(modelo.formato);
-  $("#secao-condicoes").hidden = tipo !== "dnd";
-  rotulosVisibilidade(modelo).forEach((texto, i) => { modos[i].textContent = texto; });
+  if ($("#secao-condicoes")) $("#secao-condicoes").hidden = tipo !== "dnd";
+  rotulosVisibilidade(modelo).forEach((texto, i) => { if (modos[i]) modos[i].textContent = texto; });
 
-  $("#trilhas").replaceChildren();
+  $("#trilhas")?.replaceChildren();
   trilhasAtivas = (modelo.trilhas || []).map(criarTrilha);
 
   if (modelo.formato !== "barra") return;
-  $("#rotulo-hp").textContent = modelo.vida;
-  $("#rotulo-hp-max").textContent = `${modelo.vida} máx.`;
-  $("#rotulo-ca").textContent = modelo.defesa || "CA";
-  $("#rotulo-barra").textContent = modelo.vida;
-  $("#barra").setAttribute("aria-label", modelo.vida);
-  $("#campo-ca").hidden = !modelo.defesa;
-  $("#campo-temp").hidden = !modelo.temp;
+  if ($("#rotulo-hp")) $("#rotulo-hp").textContent = modelo.vida;
+  if ($("#rotulo-hp-max")) $("#rotulo-hp-max").textContent = `${modelo.vida} máx.`;
+  if ($("#rotulo-ca")) $("#rotulo-ca").textContent = modelo.defesa || "CA";
+  if ($("#rotulo-barra")) $("#rotulo-barra").textContent = modelo.vida;
+  $("#barra")?.setAttribute("aria-label", modelo.vida);
+  if ($("#campo-ca")) $("#campo-ca").hidden = !modelo.defesa;
+  if ($("#campo-temp")) $("#campo-temp").hidden = !modelo.temp;
   const recursos = modelo.recursos || [];
-  $("#recursos").hidden = !recursos.length;
-  $("#recursos").replaceChildren(...recursos.map(({ chave, rotulo }) => {
-    const campo = criar("input", { type: "number", min: "0" });
-    campo.dataset.k = chave;
-    ligarCampo(campo);
-    return criar("label", {}, rotulo, campo);
-  }));
+  if ($("#recursos")) {
+    $("#recursos").hidden = !recursos.length;
+    $("#recursos").replaceChildren(...recursos.map(({ chave, rotulo }) => {
+      const campo = criar("input", { type: "number", min: "0" });
+      campo.dataset.k = chave;
+      ligarCampo(campo);
+      return criar("label", {}, rotulo, campo);
+    }));
+  }
 }
 
 function renderizar(forcar = false) {
@@ -236,26 +232,30 @@ function renderizar(forcar = false) {
   const temp = modelo.temp ? Math.max(0, numero(dados.temp) ?? 0) : 0;
   const parte = proporcao(vida, maximo);
   const resumo = maximo !== null ? `${vida ?? "—"}/${maximo}` : String(vida ?? "—");
-  $("#vida").style.transform = `scaleX(${parte})`;
-  $("#valor-barra").textContent = resumo;
-  $("#valor-temp").textContent = `+${temp} temp.`;
-  $("#valor-temp").hidden = !temp;
-  $("#barra").classList.toggle("envolta", temp > 0);
-  $("#barra").setAttribute("aria-valuenow", String(Math.round(parte * 100)));
-  $("#barra").setAttribute("aria-valuetext", temp ? `${resumo}, mais ${temp} de vida temporária` : resumo);
+  if ($("#vida")) $("#vida").style.transform = `scaleX(${parte})`;
+  if ($("#valor-barra")) $("#valor-barra").textContent = resumo;
+  if ($("#valor-temp")) {
+    $("#valor-temp").textContent = `+${temp} temp.`;
+    $("#valor-temp").hidden = !temp;
+  }
+  $("#barra")?.classList.toggle("envolta", temp > 0);
+  $("#barra")?.setAttribute("aria-valuenow", String(Math.round(parte * 100)));
+  $("#barra")?.setAttribute("aria-valuetext", temp ? `${resumo}, mais ${temp} de vida temporária` : resumo);
 
   const quadros = vitalidade(dados);
-  [...$("#quadros").children].forEach((quadro, i) => {
-    quadro.className = `d${quadros[i]}`;
-    quadro.title = DANOS[quadros[i]].nome;
-    quadro.ariaLabel = `Quadrado ${i + 1}: ${DANOS[quadros[i]].nome}`;
-  });
-  $("#nivel-vitalidade").textContent = NIVEIS_VITALIDADE[quadros.filter(Boolean).length];
+  if ($("#quadros")) {
+    [...$("#quadros").children].forEach((quadro, i) => {
+      quadro.className = `d${quadros[i]}`;
+      quadro.title = DANOS[quadros[i]].nome;
+      quadro.ariaLabel = `Quadrado ${i + 1}: ${DANOS[quadros[i]].nome}`;
+    });
+  }
+  if ($("#nivel-vitalidade")) $("#nivel-vitalidade").textContent = NIVEIS_VITALIDADE[quadros.filter(Boolean).length];
 
   for (const medida of todos("[data-regiao]")) {
     const { atual, max } = lerRegiao(dados, medida.dataset.regiao);
     const saude = proporcao(atual, max);
-    medida.firstChild.style.transform = `scaleX(${saude})`;
+    if (medida.firstChild) medida.firstChild.style.transform = `scaleX(${saude})`;
     medida.dataset.nivel = atual !== null && atual <= 0 ? "zerada" : saude > 0.5 ? "bem" : "ferida";
   }
   trilhasAtivas.forEach(atualizarTrilha => atualizarTrilha(forcar));
@@ -264,19 +264,19 @@ function renderizar(forcar = false) {
   todos("[data-marca]").forEach(item => item.setAttribute("aria-pressed", marcas.includes(item.dataset.marca)));
   const modo = modoVisibilidade(dados);
   modos.forEach(item => item.setAttribute("aria-pressed", item.dataset.modo === modo));
-  $("#sistema").value = tipo;
+  if ($("#sistema")) $("#sistema").value = tipo;
   todos("[data-sistema]").forEach(item => item.setAttribute("aria-pressed", item.dataset.sistema === tipo));
   const cond = Array.isArray(dados.cond) ? dados.cond : [];
   todos("[data-cond]").forEach(item => item.setAttribute("aria-pressed", cond.includes(item.dataset.cond)));
-  $("#exaustao").value = dados.exaust || "0";
-  if (demo) mostrarPrevia($("#desenho"), dados);
+  if ($("#exaustao")) $("#exaustao").value = dados.exaust || "0";
+  if (demo && $("#desenho")) mostrarPrevia($("#desenho"), dados);
 }
 
 function mostrar(item, mensagem) {
   const trocou = id !== (item?.id ?? null);
   id = item?.id ?? null;
-  $("#ficha").hidden = !id;
-  if (!id) $("#secao-condicoes").hidden = true;
+  if ($("#ficha")) $("#ficha").hidden = !id;
+  if (!id && $("#secao-condicoes")) $("#secao-condicoes").hidden = true;
   if (trocou) {
     tipoRenderizado = undefined;
     estado("#estado-ficha");
@@ -288,8 +288,6 @@ function mostrar(item, mensagem) {
   dados = { nome: item.text?.plainText || item.name, ...item.metadata[CHAVE] };
   renderizar(trocou);
 }
-
-// ---- Leitura e gravação no token ------------------------------------------
 
 async function atualizar() {
   const leitura = ++ultimaLeitura;
@@ -356,7 +354,7 @@ function trocarSistema(chave) {
 }
 
 function aplicar(sinal) {
-  const quantidade = Math.max(0, numero($("#qtd").value) ?? 0);
+  const quantidade = Math.max(0, numero($("#qtd")?.value) ?? 0);
   if (!quantidade) return;
   salvar(ficha => {
     const modelo = SISTEMAS[sistema(ficha)];
@@ -368,7 +366,6 @@ function aplicar(sinal) {
     const maximo = numero(ficha.hpMax);
     const alteracao = {};
     if (sinal < 0) {
-      // A vida temporária absorve o dano primeiro.
       const absorvido = Math.min(temp, quantidade);
       vida = Math.max(0, vida - (quantidade - absorvido));
       if (absorvido > 0) alteracao.temp = temp - absorvido;
@@ -379,8 +376,6 @@ function aplicar(sinal) {
     return { ...alteracao, hp: vida };
   });
 }
-
-// ---- Importação -----------------------------------------------------------
 
 async function importar(campo, carregar) {
   if (!id || importando) return;
@@ -427,47 +422,51 @@ async function carregarMaxRPG(link) {
   return prepararImportacao(ficha);
 }
 
-$("#importacao-texto").onsubmit = evento => {
-  evento.preventDefault();
-  importar($("#texto"), async texto => lerTextoOuCodigo(texto, sistema(dados)));
-};
-$("#importacao").onsubmit = evento => {
-  evento.preventDefault();
-  importar($("#link"), carregarMaxRPG);
-};
-$("#dano").onclick = () => aplicar(-1);
-$("#cura").onclick = () => aplicar(1);
-$("#exaustao").onchange = evento => salvar({ exaust: evento.target.value });
-
-// ---- Início ---------------------------------------------------------------
+if ($("#importacao-texto")) {
+  $("#importacao-texto").onsubmit = evento => {
+    evento.preventDefault();
+    importar($("#texto"), async texto => lerTextoOuCodigo(texto, sistema(dados)));
+  };
+}
+if ($("#importacao")) {
+  $("#importacao").onsubmit = evento => {
+    evento.preventDefault();
+    importar($("#link"), carregarMaxRPG);
+  };
+}
+if ($("#dano")) $("#dano").onclick = () => aplicar(-1);
+if ($("#cura")) $("#cura").onclick = () => aplicar(1);
+if ($("#exaustao")) $("#exaustao").onchange = evento => salvar({ exaust: evento.target.value });
 
 function iniciarDemonstracao() {
   document.body.classList.add("demo");
-  $("#vitrine").hidden = false;
-  $("#aviso").hidden = true;
-  $("#ficha").hidden = false;
-  $("#secao-emojis").hidden = true;
-  $("#campo-sistema").hidden = true;
+  if ($("#vitrine")) $("#vitrine").hidden = false;
+  if ($("#aviso")) $("#aviso").hidden = true;
+  if ($("#ficha")) $("#ficha").hidden = false;
+  if ($("#secao-emojis")) $("#secao-emojis").hidden = true;
+  if ($("#campo-sistema")) $("#campo-sistema").hidden = true;
   id = "demo";
   for (const chave of Object.keys(EXEMPLOS)) {
     const aba = botao(SISTEMAS[chave].nome, () => trocarSistema(chave));
     aba.dataset.sistema = chave;
-    $("#abas").append(aba);
+    $("#abas")?.append(aba);
   }
   trocarSistema("vampiro");
 
-$("#manifesto").value = new URL("manifest.json", location.href).href;
-  $("#copiar").onclick = async () => {
-    const campo = $("#manifesto");
-    try {
-      await navigator.clipboard.writeText(campo.value);
-      estado("#estado-copia", "Endereço copiado.", "sucesso");
-    } catch {
-      campo.focus();
-      campo.select();
-      estado("#estado-copia", "Endereço selecionado para copiar.");
-    }
-  };
+  if ($("#manifesto")) $("#manifesto").value = new URL("manifest.json", location.href).href;
+  if ($("#copiar")) {
+    $("#copiar").onclick = async () => {
+      const campo = $("#manifesto");
+      try {
+        await navigator.clipboard.writeText(campo.value);
+        estado("#estado-copia", "Endereço copiado.", "sucesso");
+      } catch {
+        campo.focus();
+        campo.select();
+        estado("#estado-copia", "Endereço selecionado para copiar.");
+      }
+    };
+  }
 }
 
 function iniciarOwlbear() {
