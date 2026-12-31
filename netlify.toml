@@ -1,11 +1,6 @@
 [build]
-  publish = "public"
+  publish = "."
+  command = ""
 
 [functions]
-  directory = "netlify/functions"
-
-# O Owlbear Rodeo lê o manifesto e os ícones a partir de outro domínio.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Access-Control-Allow-Origin = "*"
+  directory = "."
