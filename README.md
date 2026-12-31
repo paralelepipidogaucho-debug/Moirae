@@ -28,6 +28,6 @@ Fora do Owlbear, a página inicial mostra uma demonstração com personagens de 
 
 ## Próximos passos
 
-- Testar a gravação e o desenho no token em uma sala real do Owlbear Rodeo (ainda não verificado).
-- Conferir a importação com uma ficha real do MaxRPG.
-- Sincronizar com o Moirae RPG quando o site oferecer exportação ou compartilhamento da ficha. Hoje a ligação é pelo resumo colado.
+- Testar a gravação e o desenho no token em uma sala real do Owlbear Rodeo (Ja verificado).
+- Conferir a importação com uma ficha real via link do site https://moirae-rpg-iasmim.yasmimfrancoliver.chatgpt.site/.
+- Sincronizar com o Moirae RPG quando o site oferecer exportação ou compartilhamento da ficha.
