@@ -12,7 +12,7 @@ Extensão do Owlbear Rodeo que mostra a ficha do personagem no token, adaptada a
 
 ## Instalar
 
-No perfil do Owlbear Rodeo, adicione uma extensão com o endereço `[https://paralelepipidogaucho-debug.github.io/Moirae/manifest.json](https://paralelepipidogaucho-debug.github.io/Moirae/manifest.json e ative-a na sala. O projeto precisa estar público no Netlify, porque o Owlbear lê o manifesto sem login.
+No perfil do Owlbear Rodeo, adicione uma extensão com o endereço https://paralelepipidogaucho-debug.github.io/Moirae/manifest.json e ative-a na sala. O projeto precisa estar público no Netlify, porque o Owlbear lê o manifesto sem login.
 
 ## Tecnologias
 
