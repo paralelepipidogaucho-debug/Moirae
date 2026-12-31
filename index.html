@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Moirae · Ficha para Owlbear Rodeo</title>
   <meta name="description" content="A ficha do Moirae RPG no token do Owlbear Rodeo: Vampiro, D&amp;D, Ano Um: Apocalipse e Mojubá.">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/moirae.css">
-  <script type="module" src="/painel.js"></script>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="moirae.css">
+  <script type="module" src="painel.js"></script>
 </head>
 <body>
   <main class="pagina">
     <header class="cabecalho">
-      <img src="/icon.svg" width="48" height="48" alt="">
+      <img src="icon.svg" width="48" height="48" alt="">
       <div><h1>Moirae</h1><p>Ficha para Owlbear Rodeo</p></div>
     </header>
 
@@ -108,38 +108,4 @@
         <p id="estado-ficha" class="estado" role="status" hidden></p>
       </section>
 
-      <section id="secao-condicoes" class="bloco" aria-labelledby="titulo-condicoes" hidden>
-        <h2 id="titulo-condicoes">Condições</h2>
-        <div id="cond" class="grade"></div>
-        <label for="exaustao">Exaustão</label>
-        <select id="exaustao"><option value="0">Nenhuma</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-        <details id="secao-emojis" class="alternativa">
-          <summary>Personalizar emojis</summary>
-          <div id="emojis" class="grade"></div>
-        </details>
-      </section>
-
-      <div class="bloco">
-        <details id="secao-importar">
-          <summary>Trazer ficha pronta</summary>
-          <form id="importacao-texto">
-            <label for="texto">Resumo da ficha no Moirae</label>
-            <textarea id="texto" rows="3" placeholder="Chubaca · Mestre · Sangue 7/10 · 🟢🟢🟣🔴○○○" required disabled></textarea>
-            <p class="dica">Copie a linha de resumo da ficha no <a href="https://moirae-rpg-iasmim.yasmimfrancoliver.chatgpt.site/" target="_blank" rel="noopener">Moirae</a> e cole aqui. O sistema é reconhecido pelo texto.</p>
-            <button class="primario" type="submit" disabled>Aplicar no token</button>
-          </form>
-          <details class="alternativa">
-            <summary>Importar do MaxRPG (D&amp;D)</summary>
-            <form id="importacao">
-              <label for="link">Link público da ficha</label>
-              <input id="link" type="url" placeholder="https://maxrpg.io/personagens/…" autocomplete="off" spellcheck="false" required disabled>
-              <button type="submit" disabled>Importar para o token</button>
-            </form>
-          </details>
-          <p id="estado-importacao" class="estado" role="status" hidden></p>
-        </details>
-      </div>
-    </div>
-  </main>
-</body>
-</html>
+      <section id="secao-condicoes" class="bloco"
