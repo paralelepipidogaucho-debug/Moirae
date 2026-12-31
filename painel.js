@@ -456,7 +456,7 @@ function iniciarDemonstracao() {
   }
   trocarSistema("vampiro");
 
-  $("#manifesto").value = new URL("/manifest.json", location.origin).href;
+$("#manifesto").value = new URL("manifest.json", location.href).href;
   $("#copiar").onclick = async () => {
     const campo = $("#manifesto");
     try {
