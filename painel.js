@@ -1,0 +1,484 @@
+import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+import {
+  CHAVE, SALA, SISTEMAS, EMOJIS, CONDICOES, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA,
+  sistema, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
+  extrairIdMaxRPG, prepararImportacao, lerTextoOuCodigo
+} from "./ficha.js";
+import { EXEMPLOS } from "./exemplos.js";
+import { mostrarPrevia } from "./previa.js";
+
+const $ = seletor => document.querySelector(seletor);
+const todos = seletor => [...document.querySelectorAll(seletor)];
+const modos = todos("[data-modo]");
+// Fora do Owlbear o painel edita personagens de exemplo, só na memória da página.
+const demo = !OBR.isAvailable;
+let id = null;
+let dados = {};
+let ultimaLeitura = 0;
+let tipoRenderizado;
+let tipoDano = 1;
+let fila = Promise.resolve();
+let importando = false;
+let temporizador;
+
+function criar(nome, propriedades = {}, ...filhos) {
+  const elemento = Object.assign(document.createElement(nome), propriedades);
+  elemento.append(...filhos);
+  return elemento;
+}
+const botao = (texto, onclick, extras) => criar("button", { type: "button", onclick, ...extras }, texto);
+
+function estado(seletor, texto = "", tipo = "") {
+  const elemento = $(seletor);
+  elemento.textContent = texto;
+  elemento.dataset.tipo = tipo;
+  elemento.hidden = !texto;
+}
+
+function habilitar() {
+  for (const controle of todos("form input, form textarea, form button")) {
+    controle.disabled = !id || importando;
+  }
+}
+
+function escrever(campo, valor, forcar) {
+  if (forcar || campo !== document.activeElement) campo.value = valor ?? "";
+}
+
+// ---- Construção dos controles ---------------------------------------------
+
+function ligarCampo(campo) {
+  campo.onchange = () => {
+    if (campo.type === "text") return salvar({ [campo.dataset.k]: campo.value });
+    const valor = numero(campo.value);
+    const normalizado = valor === null ? "" : Math.max(0, valor);
+    campo.value = normalizado;
+    salvar({ [campo.dataset.k]: normalizado });
+  };
+}
+todos("[data-k]").forEach(ligarCampo);
+
+for (const [chave, modelo] of Object.entries(SISTEMAS)) {
+  $("#sistema").append(criar("option", { value: chave }, modelo.nome));
+}
+$("#sistema").onchange = evento => trocarSistema(evento.target.value);
+
+modos.forEach(item => { item.onclick = () => salvar({ visibilidade: item.dataset.modo }); });
+
+for (const nome of CONDICOES) {
+  const item = botao(nome, () => salvar(ficha => {
+    const cond = Array.isArray(ficha.cond) ? ficha.cond : [];
+    return { cond: cond.includes(nome) ? cond.filter(outra => outra !== nome) : [...cond, nome] };
+  }));
+  item.dataset.cond = nome;
+  $("#cond").append(item);
+}
+
+for (let i = 0; i < 7; i++) {
+  $("#quadros").append(botao("", () => salvar(ficha => {
+    const quadros = vitalidade(ficha);
+    quadros[i] = (quadros[i] + 1) % DANOS.length;
+    return { vitalidade: quadros };
+  })));
+}
+
+DANOS.forEach(({ nome }, tipo) => {
+  if (!tipo) return;
+  const item = botao(nome, () => {
+    tipoDano = tipo;
+    mostrarTipoDano();
+  });
+  item.dataset.dano = tipo;
+  $("#tipos-dano").append(item);
+});
+function mostrarTipoDano() {
+  todos("[data-dano]").forEach(item => item.setAttribute("aria-pressed", Number(item.dataset.dano) === tipoDano));
+}
+mostrarTipoDano();
+
+for (const { chave, nome } of REGIOES) {
+  const mudar = passo => () => salvar(ficha => {
+    const { atual, max } = lerRegiao(ficha, chave);
+    return { [chave]: Math.max(0, Math.min(max ?? Infinity, (atual ?? max ?? 0) + passo)) };
+  });
+  const campo = (k, rotulo) => {
+    const entrada = criar("input", { type: "number", min: "0", placeholder: rotulo, ariaLabel: `${nome}: ${rotulo}` });
+    entrada.dataset.k = k;
+    ligarCampo(entrada);
+    return entrada;
+  };
+  const medida = criar("div", { className: "medida" }, criar("i"));
+  medida.dataset.regiao = chave;
+  $("#regioes").append(criar("div", { className: "regiao" },
+    criar("fieldset", {},
+      criar("legend", {}, nome),
+      criar("div", { className: "valores" },
+        botao("−", mudar(-1), { ariaLabel: `Tirar 1 de ${nome}` }), campo(chave, "Atual"), "/",
+        campo(`${chave}Max`, "Máx."), botao("+", mudar(1), { ariaLabel: `Somar 1 em ${nome}` }))),
+    medida));
+}
+
+for (const { nome, efeito } of MARCAS_MOJUBA) {
+  const item = botao(`${nome} · ${efeito}`, () => salvar(ficha => {
+    const marcas = marcasMojuba(ficha);
+    return { marcas: marcas.includes(nome) ? marcas.filter(outra => outra !== nome) : [...marcas, nome] };
+  }));
+  item.dataset.marca = nome;
+  $("#marcas").append(item);
+}
+
+for (const nome of Object.keys(EMOJIS)) {
+  const campo = criar("input", { maxLength: 12 });
+  campo.dataset.emoji = nome;
+  campo.onchange = async () => {
+    try {
+      const meta = await OBR.room.getMetadata();
+      await OBR.room.setMetadata({ [SALA]: { ...meta[SALA], [nome]: campo.value.trim() } });
+      estado("#estado-ficha");
+    } catch {
+      lerEmojis(await OBR.room.getMetadata().catch(() => ({})));
+      estado("#estado-ficha", "Não foi possível atualizar os emojis da sala.", "erro");
+    }
+  };
+  $("#emojis").append(criar("label", {}, nome, campo));
+}
+
+function lerEmojis(meta) {
+  for (const campo of todos("[data-emoji]")) escrever(campo, meta[SALA]?.[campo.dataset.emoji] || EMOJIS[campo.dataset.emoji]);
+}
+
+// Trilha de pontos clicáveis (Vontade, Sangue, Axé, Ejó). Devolve a função que
+// atualiza a tela sem recriar os botões, para não perder o foco do teclado.
+function criarTrilha(trilha) {
+  const mudar = calcular => salvar(ficha => {
+    const { atual, max } = lerTrilha(ficha, trilha);
+    return { [trilha.chave]: Math.max(0, Math.min(max, calcular(atual))) };
+  });
+  const valor = criar("b");
+  const maximo = criar("input", { type: "number", min: "1", max: "99", ariaLabel: `${trilha.rotulo}: máximo` });
+  const pontos = criar("div", { className: "pontos" });
+  pontos.dataset.forma = trilha.forma;
+  pontos.style.setProperty("--cor", trilha.cor);
+  maximo.onchange = () => {
+    const novo = Math.max(1, Math.min(99, Math.round(numero(maximo.value) ?? trilha.padrao)));
+    maximo.value = novo;
+    salvar(ficha => ({ [trilha.max]: novo, [trilha.chave]: Math.min(novo, lerTrilha(ficha, trilha).atual) }));
+  };
+  $("#trilhas").append(criar("div", { className: "trilha" },
+    criar("div", { className: "legenda-barra" }, criar("span", {}, `${trilha.rotulo} `, valor), criar("label", {}, "Máx.", maximo)),
+    criar("div", { className: "controle" },
+      botao("−", () => mudar(atual => atual - 1), { ariaLabel: `Gastar 1 de ${trilha.rotulo}` }), pontos,
+      botao("+", () => mudar(atual => atual + 1), { ariaLabel: `Recuperar 1 de ${trilha.rotulo}` }))));
+
+  let desenhado;
+  return forcar => {
+    const { atual, max } = lerTrilha(dados, trilha);
+    valor.textContent = `${atual}/${max}`;
+    escrever(maximo, max, forcar);
+    if (desenhado !== max) {
+      desenhado = max;
+      pontos.replaceChildren(...(max > 10 ? [criar("progress", { max, ariaLabel: trilha.rotulo })]
+        : Array.from({ length: max }, (_, i) => botao("", () => mudar(agora => agora === i + 1 ? i : i + 1),
+          { ariaLabel: `${trilha.rotulo}: ${i + 1}` }))));
+    }
+    if (max > 10) pontos.firstChild.value = atual;
+    else [...pontos.children].forEach((ponto, i) => ponto.classList.toggle("cheio", i < atual));
+  };
+}
+
+// ---- Tela -----------------------------------------------------------------
+
+let trilhasAtivas = [];
+
+function rotulosVisibilidade(modelo) {
+  if (modelo.formato === "vitalidade") return ["Tudo", "Só Vitalidade"];
+  if (modelo.formato === "mojuba") return ["Tudo", "Só Axé"];
+  if (modelo.formato === "regioes") return ["Com números", "Só barras"];
+  const sufixo = modelo.defesa ? ` + ${modelo.defesa}` : "";
+  return [`${modelo.vida} com nº${sufixo}`, `Barra${sufixo}`];
+}
+
+function mostrarSistema(tipo, modelo) {
+  tipoRenderizado = tipo;
+  for (const bloco of todos("[data-formato]")) bloco.hidden = !bloco.dataset.formato.split(" ").includes(modelo.formato);
+  $("#secao-condicoes").hidden = tipo !== "dnd";
+  rotulosVisibilidade(modelo).forEach((texto, i) => { modos[i].textContent = texto; });
+
+  $("#trilhas").replaceChildren();
+  trilhasAtivas = (modelo.trilhas || []).map(criarTrilha);
+
+  if (modelo.formato !== "barra") return;
+  $("#rotulo-hp").textContent = modelo.vida;
+  $("#rotulo-hp-max").textContent = `${modelo.vida} máx.`;
+  $("#rotulo-ca").textContent = modelo.defesa || "CA";
+  $("#rotulo-barra").textContent = modelo.vida;
+  $("#barra").setAttribute("aria-label", modelo.vida);
+  $("#campo-ca").hidden = !modelo.defesa;
+  $("#campo-temp").hidden = !modelo.temp;
+  const recursos = modelo.recursos || [];
+  $("#recursos").hidden = !recursos.length;
+  $("#recursos").replaceChildren(...recursos.map(({ chave, rotulo }) => {
+    const campo = criar("input", { type: "number", min: "0" });
+    campo.dataset.k = chave;
+    ligarCampo(campo);
+    return criar("label", {}, rotulo, campo);
+  }));
+}
+
+function renderizar(forcar = false) {
+  const tipo = sistema(dados);
+  const modelo = SISTEMAS[tipo];
+  if (tipo !== tipoRenderizado) mostrarSistema(tipo, modelo);
+  for (const campo of todos("[data-k]")) escrever(campo, dados[campo.dataset.k], forcar);
+
+  const vida = numero(dados.hp);
+  const maximo = numero(dados.hpMax);
+  const temp = modelo.temp ? Math.max(0, numero(dados.temp) ?? 0) : 0;
+  const parte = proporcao(vida, maximo);
+  const resumo = maximo !== null ? `${vida ?? "—"}/${maximo}` : String(vida ?? "—");
+  $("#vida").style.transform = `scaleX(${parte})`;
+  $("#valor-barra").textContent = resumo;
+  $("#valor-temp").textContent = `+${temp} temp.`;
+  $("#valor-temp").hidden = !temp;
+  $("#barra").classList.toggle("envolta", temp > 0);
+  $("#barra").setAttribute("aria-valuenow", String(Math.round(parte * 100)));
+  $("#barra").setAttribute("aria-valuetext", temp ? `${resumo}, mais ${temp} de vida temporária` : resumo);
+
+  const quadros = vitalidade(dados);
+  [...$("#quadros").children].forEach((quadro, i) => {
+    quadro.className = `d${quadros[i]}`;
+    quadro.title = DANOS[quadros[i]].nome;
+    quadro.ariaLabel = `Quadrado ${i + 1}: ${DANOS[quadros[i]].nome}`;
+  });
+  $("#nivel-vitalidade").textContent = NIVEIS_VITALIDADE[quadros.filter(Boolean).length];
+
+  for (const medida of todos("[data-regiao]")) {
+    const { atual, max } = lerRegiao(dados, medida.dataset.regiao);
+    const saude = proporcao(atual, max);
+    medida.firstChild.style.transform = `scaleX(${saude})`;
+    medida.dataset.nivel = atual !== null && atual <= 0 ? "zerada" : saude > 0.5 ? "bem" : "ferida";
+  }
+  trilhasAtivas.forEach(atualizarTrilha => atualizarTrilha(forcar));
+
+  const marcas = marcasMojuba(dados);
+  todos("[data-marca]").forEach(item => item.setAttribute("aria-pressed", marcas.includes(item.dataset.marca)));
+  const modo = modoVisibilidade(dados);
+  modos.forEach(item => item.setAttribute("aria-pressed", item.dataset.modo === modo));
+  $("#sistema").value = tipo;
+  todos("[data-sistema]").forEach(item => item.setAttribute("aria-pressed", item.dataset.sistema === tipo));
+  const cond = Array.isArray(dados.cond) ? dados.cond : [];
+  todos("[data-cond]").forEach(item => item.setAttribute("aria-pressed", cond.includes(item.dataset.cond)));
+  $("#exaustao").value = dados.exaust || "0";
+  if (demo) mostrarPrevia($("#desenho"), dados);
+}
+
+function mostrar(item, mensagem) {
+  const trocou = id !== (item?.id ?? null);
+  id = item?.id ?? null;
+  $("#ficha").hidden = !id;
+  if (!id) $("#secao-condicoes").hidden = true;
+  if (trocou) {
+    tipoRenderizado = undefined;
+    estado("#estado-ficha");
+    estado("#estado-importacao");
+  }
+  habilitar();
+  estado("#aviso", mensagem);
+  if (!item) return;
+  dados = { nome: item.text?.plainText || item.name, ...item.metadata[CHAVE] };
+  renderizar(trocou);
+}
+
+// ---- Leitura e gravação no token ------------------------------------------
+
+async function atualizar() {
+  const leitura = ++ultimaLeitura;
+  try {
+    const pronta = await OBR.scene.isReady();
+    const selecao = pronta ? await OBR.player.getSelection() : null;
+    const [item] = selecao?.length === 1 ? await OBR.scene.items.getItems(selecao) : [];
+    if (leitura !== ultimaLeitura) return;
+    mostrar(item, item ? "" : pronta ? "Selecione um token no mapa." : "Abra uma cena para usar a ficha.");
+  } catch {
+    if (leitura === ultimaLeitura) mostrar(null, "Não foi possível ler a cena do Owlbear Rodeo.");
+  }
+}
+
+function agendarAtualizacao() {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(atualizar, 35);
+}
+
+function salvar(mudanca, alvo = id) {
+  if (!alvo) return Promise.resolve(false);
+  if (demo) {
+    dados = { ...dados, ...(typeof mudanca === "function" ? mudanca(dados) : mudanca) };
+    EXEMPLOS[sistema(dados)] = dados;
+    renderizar();
+    return Promise.resolve(true);
+  }
+  const operacao = fila.then(async () => {
+    try {
+      const [item] = await OBR.scene.items.getItems([alvo]);
+      if (!item) throw new Error();
+      const ficha = item.metadata[CHAVE] || {};
+      const camposEditados = typeof mudanca === "function" ? mudanca(ficha) : mudanca;
+      await OBR.scene.items.updateItems([item], itens => {
+        itens[0].metadata[CHAVE] = { ...ficha, ...camposEditados };
+      });
+      const [confirmado] = await OBR.scene.items.getItems([alvo]);
+      const salvo = confirmado?.metadata[CHAVE];
+      if (!salvo || !Object.entries(camposEditados).every(([chave, valor]) => JSON.stringify(salvo[chave]) === JSON.stringify(valor))) {
+        throw new Error();
+      }
+      if (id === alvo) {
+        await atualizar();
+        if (id === alvo) estado("#estado-ficha");
+      }
+      return true;
+    } catch {
+      if (id === alvo) {
+        await atualizar();
+        if (id === alvo) estado("#estado-ficha", "Não foi possível salvar. Verifique sua permissão sobre o token.", "erro");
+      }
+      return false;
+    }
+  });
+  fila = operacao.catch(() => {});
+  return operacao;
+}
+
+function trocarSistema(chave) {
+  if (!demo) return salvar({ sistema: chave });
+  dados = EXEMPLOS[chave];
+  document.body.style.setProperty("--aura", { anoum: "#27576b", mojuba: "#1b6653", vampiro: "#7d1f38", trevas: "#6b3418" }[chave] || "#60358d");
+  renderizar(true);
+}
+
+function aplicar(sinal) {
+  const quantidade = Math.max(0, numero($("#qtd").value) ?? 0);
+  if (!quantidade) return;
+  salvar(ficha => {
+    const modelo = SISTEMAS[sistema(ficha)];
+    if (modelo.formato === "vitalidade") {
+      return { vitalidade: (sinal < 0 ? ferir : curarVitalidade)(vitalidade(ficha), tipoDano, Math.floor(quantidade)) };
+    }
+    let vida = numero(ficha.hp) ?? 0;
+    const temp = modelo.temp ? Math.max(0, numero(ficha.temp) ?? 0) : 0;
+    const maximo = numero(ficha.hpMax);
+    const alteracao = {};
+    if (sinal < 0) {
+      // A vida temporária absorve o dano primeiro.
+      const absorvido = Math.min(temp, quantidade);
+      vida = Math.max(0, vida - (quantidade - absorvido));
+      if (absorvido > 0) alteracao.temp = temp - absorvido;
+    } else {
+      vida += quantidade;
+      if (maximo !== null) vida = Math.min(vida, maximo);
+    }
+    return { ...alteracao, hp: vida };
+  });
+}
+
+// ---- Importação -----------------------------------------------------------
+
+async function importar(campo, carregar) {
+  if (!id || importando) return;
+  const alvo = id;
+  importando = true;
+  habilitar();
+  estado("#estado-importacao", "Lendo ficha…");
+  try {
+    const alteracao = await carregar(campo.value.trim());
+    if (id !== alvo) {
+      estado("#estado-importacao", "O token selecionado mudou. Selecione o token desejado e importe novamente.", "erro");
+      return;
+    }
+    if (!await salvar(alteracao, alvo)) {
+      if (id === alvo) estado("#estado-importacao", "A ficha foi lida, mas não pôde ser salva neste token.", "erro");
+      return;
+    }
+    campo.value = "";
+    if (id === alvo) estado("#estado-importacao", `Ficha de ${SISTEMAS[alteracao.sistema].nome} aplicada no token.`, "sucesso");
+  } catch (erro) {
+    if (id === alvo) estado("#estado-importacao", erro.message, "erro");
+  } finally {
+    importando = false;
+    habilitar();
+  }
+}
+
+async function carregarMaxRPG(link) {
+  let idFicha;
+  try {
+    idFicha = extrairIdMaxRPG(link);
+  } catch {
+    throw new Error("Cole o link de compartilhamento de uma ficha do MaxRPG.");
+  }
+  let resposta;
+  let ficha;
+  try {
+    resposta = await fetch(`/api/maxrpg?id=${idFicha}`, { signal: AbortSignal.timeout(12000) });
+    ficha = await resposta.json();
+  } catch {
+    throw new Error("Não foi possível consultar o MaxRPG. Tente novamente.");
+  }
+  if (!resposta.ok) throw new Error(ficha.erro || "Não foi possível importar a ficha.");
+  return prepararImportacao(ficha);
+}
+
+$("#importacao-texto").onsubmit = evento => {
+  evento.preventDefault();
+  importar($("#texto"), async texto => lerTextoOuCodigo(texto, sistema(dados)));
+};
+$("#importacao").onsubmit = evento => {
+  evento.preventDefault();
+  importar($("#link"), carregarMaxRPG);
+};
+$("#dano").onclick = () => aplicar(-1);
+$("#cura").onclick = () => aplicar(1);
+$("#exaustao").onchange = evento => salvar({ exaust: evento.target.value });
+
+// ---- Início ---------------------------------------------------------------
+
+function iniciarDemonstracao() {
+  document.body.classList.add("demo");
+  $("#vitrine").hidden = false;
+  $("#aviso").hidden = true;
+  $("#ficha").hidden = false;
+  $("#secao-emojis").hidden = true;
+  $("#campo-sistema").hidden = true;
+  id = "demo";
+  for (const chave of Object.keys(EXEMPLOS)) {
+    const aba = botao(SISTEMAS[chave].nome, () => trocarSistema(chave));
+    aba.dataset.sistema = chave;
+    $("#abas").append(aba);
+  }
+  trocarSistema("vampiro");
+
+  $("#manifesto").value = new URL("/manifest.json", location.origin).href;
+  $("#copiar").onclick = async () => {
+    const campo = $("#manifesto");
+    try {
+      await navigator.clipboard.writeText(campo.value);
+      estado("#estado-copia", "Endereço copiado.", "sucesso");
+    } catch {
+      campo.focus();
+      campo.select();
+      estado("#estado-copia", "Endereço selecionado para copiar.");
+    }
+  };
+}
+
+if (demo) iniciarDemonstracao();
+else {
+  OBR.onReady(() => {
+    OBR.room.onMetadataChange(lerEmojis);
+    OBR.room.getMetadata().then(lerEmojis).catch(() => {});
+    OBR.player.onChange(agendarAtualizacao);
+    OBR.scene.items.onChange(agendarAtualizacao);
+    OBR.scene.onReadyChange(atualizar);
+    atualizar();
+  });
+}
+habilitar();

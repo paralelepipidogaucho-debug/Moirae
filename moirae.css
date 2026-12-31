@@ -1,0 +1,142 @@
+:root {
+  color-scheme: dark;
+  --fundo: #090d24;
+  --painel: #111735;
+  --entrada: #150f21;
+  --borda: #3b4168;
+  --texto: #fff8ee;
+  --suave: #c9c3da;
+  --ouro: #f1ca85;
+  --tinta: #21152b;
+  --vida: #d64a62;
+  --temp: #3d9cff;
+  --contusao: #2fbf86;
+  --letal: #8a63c9;
+  --agravado: #e5394c;
+  --aura: #60358d;
+  font: 14px/1.45 system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    linear-gradient(45deg, transparent 49.4%, #9caefc1f 50%, transparent 50.6%) 0 0 / 72px 72px,
+    linear-gradient(-45deg, transparent 49.4%, #9caefc1f 50%, transparent 50.6%) 0 0 / 72px 72px,
+    linear-gradient(140deg, #080a1d, #14224f) fixed;
+}
+a { color: var(--ouro); }
+.pagina { max-width: 550px; margin: auto; padding: 14px; }
+.cabecalho { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.cabecalho h1 { margin: 0; font: 400 30px/1 Georgia, serif; color: var(--ouro); }
+.cabecalho p { margin: 4px 0 0; color: var(--suave); font-size: 13px; }
+.bloco { padding: 14px; margin: 0 0 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--painel); }
+h2 { margin: 0 0 7px; font: 400 19px/1.25 Georgia, serif; }
+.bloco p { margin: 0 0 9px; color: var(--suave); }
+
+/* Campos */
+form { display: grid; gap: 6px; margin-top: 9px; }
+label, legend { display: block; color: var(--suave); font-size: 12px; }
+label input, label + input, label + select, label + textarea { margin-top: 3px; }
+input, select, textarea, button { min-width: 0; width: 100%; border: 1px solid var(--borda); border-radius: 8px; color: var(--texto); font: inherit; background: var(--entrada); padding: 7px 8px; }
+input, select, button { min-height: 38px; }
+textarea { resize: vertical; }
+::placeholder { color: #a59cba; opacity: 1; }
+button { cursor: pointer; font-weight: 600; background: #1a2148; }
+button:hover:not(:disabled) { border-color: var(--ouro); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.primario { border-color: var(--ouro); color: var(--tinta); background: var(--ouro); }
+.dano { background: #6b2237; border-color: #b04b66; }
+button[aria-pressed=true] { border-color: var(--ouro); color: var(--ouro); background: #2c2550; }
+.dica { font-size: 12px; }
+summary { color: var(--ouro); cursor: pointer; font-weight: 600; padding: 3px 0; }
+.alternativa { margin-top: 10px; }
+.alternativa summary { color: var(--suave); font-size: 13px; font-weight: 500; }
+#campo-sistema { margin-bottom: 10px; }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
+legend { padding: 0; }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 7px; margin: 10px 0; }
+#recursos, #cond { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+#cond button { font-size: 12px; padding-inline: 3px; }
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 4px; }
+.segmentos button { font-size: 12px; line-height: 1.2; padding-inline: 4px; }
+.dano-cura { margin-top: 14px; }
+.acoes { display: grid; grid-template-columns: minmax(52px, .55fr) 1fr .75fr; gap: 5px; margin-top: 5px; }
+.linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; margin-top: 3px; }
+.linha input { margin: 0; }
+.estado { font-size: 13px; padding-top: 8px; }
+.estado[data-tipo="erro"] { color: #ffabb8; }
+.estado[data-tipo="sucesso"] { color: #a8dec2; }
+
+/* Barra de vida */
+.legenda-barra { display: flex; justify-content: space-between; gap: 10px; color: var(--suave); margin-top: 14px; font-size: 13px; }
+.legenda-barra b { color: var(--texto); font-variant-numeric: tabular-nums; }
+#valor-temp { color: #8cc5ff; }
+#barra { margin: 7px 3px 12px; height: 11px; border-radius: 6px; background: #30202c; overflow: hidden; transition: box-shadow .2s; }
+#barra.envolta { box-shadow: 0 0 0 4px var(--temp); }
+#vida { background: var(--vida); height: 100%; border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+
+/* Vitalidade */
+.quadros { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 6px 0; }
+.quadros button { display: grid; place-items: center; aspect-ratio: 1; padding: 0; background: var(--entrada); }
+.quadros button::before, .legenda-danos span::before { content: ""; border-radius: 50%; border: 1.5px solid #e6d8b8; background: var(--cor, transparent); }
+.quadros button::before { width: 58%; aspect-ratio: 1; }
+.legenda-danos { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+.legenda-danos span { display: flex; align-items: center; gap: 5px; }
+.legenda-danos span::before { width: 10px; height: 10px; }
+.d1 { --cor: var(--contusao); }
+.d2 { --cor: var(--letal); }
+.d3 { --cor: var(--agravado); }
+
+/* Trilhas: Força de Vontade, Sangue, Axé, Ejó */
+.trilha { margin-top: 12px; }
+.trilha .legenda-barra { margin: 0 0 4px; align-items: end; }
+.trilha .legenda-barra label { display: flex; align-items: center; gap: 6px; }
+.trilha .legenda-barra input { width: 54px; min-height: 30px; padding: 3px 6px; margin: 0; }
+.controle { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 5px; align-items: center; }
+.controle > button { padding: 0; font-size: 18px; }
+.pontos { display: flex; min-height: 38px; }
+.pontos button { flex: 1; max-width: 34px; min-height: 38px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.pontos button::before { content: ""; width: min(16px, 76%); aspect-ratio: 1; border-radius: 50%; border: 1.5px solid #e6d8b8; }
+.pontos .cheio::before { background: var(--cor); }
+.pontos[data-forma=losango] button::before { border-radius: 1px; rotate: 45deg; scale: .78; }
+.pontos[data-forma=gota] button::before { border-radius: 0 50% 50%; rotate: 45deg; scale: .85; }
+.pontos progress { width: 100%; align-self: center; height: 12px; accent-color: var(--cor); }
+
+/* Regiões */
+.regioes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 6px; }
+.regiao fieldset { margin: 0; }
+.regiao .valores { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto minmax(0, 1fr) 26px; gap: 3px; align-items: center; margin-top: 3px; }
+.regiao button { padding: 0; }
+.regiao input { padding-inline: 2px; text-align: center; margin: 0; appearance: textfield; }
+.regiao input::-webkit-inner-spin-button { appearance: none; }
+.regiao .medida { height: 5px; margin-top: 5px; border-radius: 3px; background: #30202c; overflow: hidden; }
+.regiao .medida i { display: block; height: 100%; transform-origin: left; background: var(--contusao); }
+.regiao .medida[data-nivel=ferida] i { background: #d99a35; }
+.regiao .medida[data-nivel=zerada] { background: var(--agravado); }
+
+.marcas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 5px; }
+.marcas button[aria-pressed=true] { background: #a5351b; color: #fff; }
+
+/* Página fora do Owlbear: prévia do token ao lado da ficha */
+.demo .cena { margin-bottom: 18px; }
+.demo .cena h2 { font-size: 26px; }
+.demo .cena p { margin: 0 0 12px; color: var(--suave); }
+.demo .cena svg { display: block; width: 100%; max-height: 460px; border-radius: 16px; border: 1px solid var(--borda);
+  background: linear-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 44px 44px, linear-gradient(90deg, #ffffff0d 1px, transparent 1px) 0 0 / 44px 44px, #2b3a37; }
+.abas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.abas button { width: auto; font-size: 13px; padding-inline: 12px; }
+
+@media (min-width: 900px) {
+  .demo .pagina { max-width: 1080px; padding: 32px; }
+  .demo .pagina { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 36px; align-items: start; }
+  .demo .cabecalho { grid-column: 1 / -1; margin-bottom: 26px; }
+  .demo #vitrine { position: sticky; top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

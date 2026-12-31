@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Moirae · Ficha para Owlbear Rodeo</title>
+  <meta name="description" content="A ficha do Moirae RPG no token do Owlbear Rodeo: Vampiro, D&amp;D, Ano Um: Apocalipse e Mojubá.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/moirae.css">
+  <script type="module" src="/painel.js"></script>
+</head>
+<body>
+  <main class="pagina">
+    <header class="cabecalho">
+      <img src="/icon.svg" width="48" height="48" alt="">
+      <div><h1>Moirae</h1><p>Ficha para Owlbear Rodeo</p></div>
+    </header>
+
+    <div id="vitrine" hidden>
+      <section class="cena" aria-labelledby="titulo-previa">
+        <h2 id="titulo-previa">Veja como fica no token</h2>
+        <p>Mude o sistema e os valores da ficha para ver o desenho do token acompanhar.</p>
+        <div id="abas" class="abas" role="group" aria-label="Sistema da demonstração"></div>
+        <svg viewBox="-70 -34 340 340" role="img" aria-label="Prévia do token">
+          <defs>
+            <radialGradient id="aura" cy=".42"><stop stop-color="var(--aura)"/><stop offset="1" stop-color="#0d0a1c"/></radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="97" fill="url(#aura)" stroke="#f1ca85" stroke-width="5"/>
+          <circle cx="100" cy="100" r="88" fill="none" stroke="#f1ca85" stroke-opacity=".6"/>
+          <circle cx="100" cy="92" r="66" fill="none" stroke="#f1ca85" stroke-width="6" stroke-dasharray="1.4 9"/>
+          <path d="M112 48A46 46 0 1 0 137 122 38 38 0 0 1 112 48Z" fill="#f1ca85"/>
+          <path d="M127 60Q130 87 148 91 130 95 127 122 124 95 106 91 124 87 127 60Z" fill="#f1ca85"/>
+          <g id="desenho"></g>
+        </svg>
+      </section>
+
+      <section id="instalacao" class="bloco" aria-labelledby="titulo-instalacao">
+        <h2 id="titulo-instalacao">Instalar no Owlbear Rodeo</h2>
+        <p>No seu perfil do Owlbear, adicione uma extensão com este endereço. Depois, ative-a na sala e selecione um token.</p>
+        <label for="manifesto">Endereço do manifesto</label>
+        <div class="linha">
+          <input id="manifesto" type="url" readonly>
+          <button id="copiar" class="primario" type="button">Copiar</button>
+        </div>
+        <p id="estado-copia" class="estado" role="status" hidden></p>
+      </section>
+    </div>
+
+    <div id="painel">
+      <p id="aviso" class="bloco" role="status">Conectando ao Owlbear Rodeo…</p>
+
+      <section id="ficha" class="bloco" aria-label="Ficha do token" hidden>
+        <div id="campo-sistema">
+          <label for="sistema">Sistema</label>
+          <select id="sistema"></select>
+        </div>
+        <label for="nome">Nome do personagem</label>
+        <input id="nome" type="text" data-k="nome">
+
+        <div data-formato="barra">
+          <div class="legenda-barra" aria-hidden="true"><span id="rotulo-barra">Vida</span><span><b id="valor-barra">—</b> <b id="valor-temp" hidden></b></span></div>
+          <div id="barra" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="vida"></div></div>
+          <div class="grade">
+            <label><span id="rotulo-hp">Vida</span><input type="number" min="0" data-k="hp"></label>
+            <label><span id="rotulo-hp-max">Vida máx.</span><input type="number" min="0" data-k="hpMax"></label>
+            <label id="campo-temp">Vida temp.<input type="number" min="0" data-k="temp"></label>
+            <label id="campo-ca"><span id="rotulo-ca">CA</span><input type="number" min="0" data-k="ca"></label>
+          </div>
+          <div id="recursos" class="grade" hidden></div>
+        </div>
+
+        <div data-formato="vitalidade">
+          <div class="legenda-barra"><span>Vitalidade</span><b id="nivel-vitalidade"></b></div>
+          <div id="quadros" class="quadros" role="group" aria-label="Vitalidade. Toque para mudar o tipo de dano."></div>
+          <p class="legenda-danos" aria-hidden="true"><span>Ileso</span><span class="d1">Contusão</span><span class="d2">Letal</span><span class="d3">Agravado</span></p>
+        </div>
+
+        <div data-formato="regioes">
+          <div class="legenda-barra"><span>Saúde por região</span></div>
+          <div id="regioes" class="regioes"></div>
+        </div>
+
+        <div id="trilhas" data-formato="vitalidade mojuba"></div>
+
+        <div data-formato="mojuba">
+          <div class="legenda-barra"><span>Condições</span></div>
+          <div id="marcas" class="marcas" role="group" aria-label="Condições de Mojubá"></div>
+        </div>
+
+        <div data-formato="barra vitalidade" class="dano-cura">
+          <label for="qtd">Dano ou cura</label>
+          <div id="tipos-dano" class="segmentos" role="group" aria-label="Tipo de dano" data-formato="vitalidade"></div>
+          <div class="acoes">
+            <input type="number" id="qtd" min="0" value="1">
+            <button type="button" id="dano" class="dano">Causar dano</button>
+            <button type="button" id="cura">Curar</button>
+          </div>
+        </div>
+
+        <fieldset id="visibilidade">
+          <legend>Visível no token para os jogadores</legend>
+          <div class="segmentos">
+            <button type="button" data-modo="completo" aria-pressed="true">Tudo</button>
+            <button type="button" data-modo="barra" aria-pressed="false">Barra</button>
+            <button type="button" data-modo="oculto" aria-pressed="false">Ocultar</button>
+          </div>
+        </fieldset>
+        <p id="estado-ficha" class="estado" role="status" hidden></p>
+      </section>
+
+      <section id="secao-condicoes" class="bloco" aria-labelledby="titulo-condicoes" hidden>
+        <h2 id="titulo-condicoes">Condições</h2>
+        <div id="cond" class="grade"></div>
+        <label for="exaustao">Exaustão</label>
+        <select id="exaustao"><option value="0">Nenhuma</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <details id="secao-emojis" class="alternativa">
+          <summary>Personalizar emojis</summary>
+          <div id="emojis" class="grade"></div>
+        </details>
+      </section>
+
+      <div class="bloco">
+        <details id="secao-importar">
+          <summary>Trazer ficha pronta</summary>
+          <form id="importacao-texto">
+            <label for="texto">Resumo da ficha no Moirae</label>
+            <textarea id="texto" rows="3" placeholder="Chubaca · Mestre · Sangue 7/10 · 🟢🟢🟣🔴○○○" required disabled></textarea>
+            <p class="dica">Copie a linha de resumo da ficha no <a href="https://moirae-rpg-iasmim.yasmimfrancoliver.chatgpt.site/" target="_blank" rel="noopener">Moirae</a> e cole aqui. O sistema é reconhecido pelo texto.</p>
+            <button class="primario" type="submit" disabled>Aplicar no token</button>
+          </form>
+          <details class="alternativa">
+            <summary>Importar do MaxRPG (D&amp;D)</summary>
+            <form id="importacao">
+              <label for="link">Link público da ficha</label>
+              <input id="link" type="url" placeholder="https://maxrpg.io/personagens/…" autocomplete="off" spellcheck="false" required disabled>
+              <button type="submit" disabled>Importar para o token</button>
+            </form>
+          </details>
+          <p id="estado-importacao" class="estado" role="status" hidden></p>
+        </details>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
