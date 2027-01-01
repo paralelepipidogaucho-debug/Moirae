@@ -1,4 +1,4 @@
-import OBR, { buildPath, buildText } from "./owlbear-sdk.js?v=1.0.4";
+import OBR, { buildPath, buildText } from "./owlbear-sdk.js?v=1.0.5";
 import { CHAVE, MARCA, SALA } from "./ficha.js";
 import { desenhar, sinaisCondicoes } from "./desenho.js";
 
@@ -141,25 +141,17 @@ function agendar(espera = 60) {
 }
 
 function escolherAutoridade(outros, jogadorAtual) {
-  const mapa = new Map();
-  for (const p of outros) {
-    if (p?.connectionId) mapa.set(p.connectionId, p);
-  }
-  if (jogadorAtual?.connectionId) mapa.set(jogadorAtual.connectionId, jogadorAtual);
+  const gms = outros.filter((j) => j?.role === "GM");
+  if (jogadorAtual.role === "GM") return { mestre: true, podeSincronizar: true };
+  if (gms.length) return { mestre: false, podeSincronizar: false };
 
-  const jogadores = [...mapa.values()];
-  const ordenar = (a, b) => a.connectionId.localeCompare(b.connectionId);
-
-  const gms = jogadores.filter((j) => j.role === "GM").sort(ordenar);
-  if (gms.length) {
-    return { mestre: gms[0], podeSincronizar: gms[0].connectionId === jogadorAtual.connectionId };
-  }
-
-  const minhasConexoes = jogadores.filter((j) => j.id === jogadorAtual.id).sort(ordenar);
-  const primeira = minhasConexoes[0];
+  const jogadores = outros
+    .filter((j) => j?.id === jogadorAtual.id)
+    .sort((a, b) => (a.connectionId || "").localeCompare(b.connectionId || ""));
+  if (!jogadores.length) return { mestre: null, podeSincronizar: true };
   return {
     mestre: null,
-    podeSincronizar: Boolean(primeira && primeira.connectionId === jogadorAtual.connectionId),
+    podeSincronizar: jogadores[0].connectionId === jogadorAtual.connectionId,
   };
 }
 
@@ -196,9 +188,7 @@ async function sincronizar() {
       anexosPorToken.set(item.attachedTo, lista);
     }
 
-    const fichas = itens.filter(
-      (item) => item.metadata?.[CHAVE] && (mestre || item.createdUserId === eu.id)
-    );
+    const fichas = itens.filter((item) => item.metadata?.[CHAVE]);
 
     const emojis = metadadosSala?.[SALA] || {};
 

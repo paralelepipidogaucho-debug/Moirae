@@ -1,4 +1,4 @@
-import OBR from "./owlbear-sdk.js?v=1.0.4";
+import OBR from "./owlbear-sdk.js?v=1.0.5";
 import {
   CHAVE, SALA, SISTEMAS, GRUPOS_SISTEMA, EMOJIS, FAVOR, CONTRA, nivelExaustao, niveisExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA, ehDnd,
   sistema, temFichaSalva, completarFichaComDemonstracao, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,

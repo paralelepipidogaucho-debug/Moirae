@@ -5,7 +5,7 @@
   "main": "desenho.js",
   "scripts": {
     "build": "esbuild owlbear-sdk-entry.js --bundle --format=esm --minify --outfile=owlbear-sdk.js",
-    "test": "node --check painel.js && node --check marcadores.js"
+    "test": "node --check painel.js && node --check marcadores.js && node --check desenho.js && node --input-type=module -e \"import { desenhar } from './desenho.js'; const formas=desenhar({sistema:'dnd',hp:11,hpMax:11,temp:11,ca:1,visibilidade:'completo'},{largura:200,altura:200}); if (!formas.some(f=>f.tipo==='vida-fundo') || !formas.some(f=>f.tipo==='ca-fundo')) process.exit(1);\""
   },
   "repository": {
     "type": "git",
