@@ -59,11 +59,15 @@ export const SISTEMAS = {
   ], identidade: [{ chave: "linhagem", rotulo: "Tribo" }, { chave: "arquidao", rotulo: "Augúrio" }] },
   wodm20: { nome: "Mago: A Ascensão · M20", ...WOD_VITALIDADE, trilhas: [
     { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
-    { chave: "quintessencia", max: "quintessenciaMax", rotulo: "Essência", padrao: 10, cor: "#79b9d8", forma: "losango" }
-  ], identidade: [{ chave: "linhagem", rotulo: "Afiliação" }, { chave: "arquidao", rotulo: "Essência" }] },
+    { chave: "arete", max: "areteMax", rotulo: "Arete", padrao: 10, cor: "#e5c35b", forma: "losango" }
+  ], orbitalTrilhas: [
+    { chave: "quintessencia", max: "quintessenciaMax", rotulo: "Quintessência", padrao: 20, cor: "#79b9d8", orbital: 0 },
+    { chave: "paradoxo", max: "paradoxoMax", rotulo: "Paradoxo", padrao: 20, cor: "#a355b8", orbital: 1 }
+  ], identidade: [{ chave: "linhagem", rotulo: "Afiliação" }] },
   wodc20: { nome: "Changeling: O Sonhar · 2ª edição", ...WOD_VITALIDADE, trilhas: [
     { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
-    { chave: "glamour", max: "glamourMax", rotulo: "Glamour", padrao: 10, cor: "#76d0c2", forma: "losango" }
+    { chave: "glamour", max: "glamourMax", rotulo: "Glamour", padrao: 10, cor: "#76d0c2", forma: "losango" },
+    { chave: "banalidade", max: "banalidadeMax", rotulo: "Banalidade", padrao: 10, cor: "#847a91", forma: "losango" }
   ], identidade: [{ chave: "linhagem", rotulo: "Kith" }, { chave: "arquidao", rotulo: "Corte" }] },
   wodc20manual: { nome: "Changeling: O Sonhar · C20 · manual", ...WOD_VITALIDADE, trilhas: [
     { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
@@ -71,7 +75,8 @@ export const SISTEMAS = {
   ], identidade: [{ chave: "linhagem", rotulo: "Kith" }, { chave: "arquidao", rotulo: "Corte" }] },
   woddemon: { nome: "Demônio: A Queda · Clássico", ...WOD_VITALIDADE, trilhas: [
     { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
-    { chave: "fe", max: "feMax", rotulo: "Fé", padrao: 10, cor: "#d8d4aa", forma: "losango" }
+    { chave: "fe", max: "feMax", rotulo: "Fé", padrao: 10, cor: "#d8d4aa", forma: "losango" },
+    { chave: "tormento", max: "tormentoMax", rotulo: "Tormento", padrao: 10, cor: "#a32639", forma: "gota" }
   ], identidade: [{ chave: "linhagem", rotulo: "Casa" }, { chave: "arquidao", rotulo: "Facção" }] },
   wodhunter: { nome: "Caçador: A Revanche · Clássico", ...WOD_VITALIDADE, trilhas: [
     { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
@@ -437,6 +442,10 @@ export function lerTextoMoirae(texto, sistemaAtual) {
   par("gnose", "gnose", "gnoseMax");
   par("quintessencia|essencia", "quintessencia", "quintessenciaMax");
   par("glamour", "glamour", "glamourMax");
+  par("banalidade", "banalidade", "banalidadeMax");
+  par("arete", "arete", "areteMax");
+  par("paradoxo", "paradoxo", "paradoxoMax");
+  par("tormento", "tormento", "tormentoMax");
   par("fome", "fome", "fomeMax");
   par("humanidade", "humanidade", "humanidadeMax");
   par("ira", "ira", "iraMax");
@@ -471,6 +480,9 @@ export function lerTextoMoirae(texto, sistemaAtual) {
   else if (tem("desespero")) tipo = "w5hunter";
   else if (tem("vitae")) tipo = "codvampire";
   else if (tem("mana")) tipo = "codmage";
+  else if (tem("paradoxo", "arete", "quintessencia")) tipo = "wodm20";
+  else if (tem("banalidade")) tipo = "wodc20";
+  else if (tem("tormento", "fe")) tipo = "woddemon";
   else if (tem("vitalidade", "sangue", "vontade")) {
     tipo = sistemaAtual === "trevas" || limpo.includes("idade das trevas") ? "trevas" : "vampiro";
   } else if (tem("hp", "ca", "temp", "desloc", "pm")) {
@@ -497,12 +509,16 @@ function prepararFicha(origem) {
   const chaves = [
     "hp", "hpMax", "temp", "ca", "desloc", "percepcao",
     ...(modelo.trilhas || []).flatMap(({ chave, max }) => [chave, max]),
+    ...(modelo.orbitalTrilhas || []).flatMap(({ chave, max }) => [chave, max]),
     ...(modelo.recursos || []).map(({ chave }) => chave),
     ...(modelo.identidade || []).map(({ chave }) => chave),
     ...REGIOES.flatMap(({ chave }) => [chave, `${chave}Max`])
   ];
   const importado = {};
   if (typeof origem.nome === "string" && origem.nome.trim()) importado.nome = origem.nome.trim();
+  for (const { chave } of modelo.identidade || []) {
+    if (typeof origem[chave] === "string" && origem[chave].trim()) importado[chave] = origem[chave].trim();
+  }
   for (const chave of chaves) {
     const valor = numero(origem[chave]);
     if (valor !== null) importado[chave] = valor;

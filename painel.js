@@ -223,17 +223,18 @@ function lerEmojis(meta) {
 }
 
 function criarTrilha(trilha) {
+  const limiteMaximo = trilha.orbital === undefined ? 99 : 20;
   const mudar = calcular => salvar(ficha => {
     const { atual, max } = lerTrilha(ficha, trilha);
     return { [trilha.chave]: Math.max(0, Math.min(max, calcular(atual))) };
   });
   const valor = criar("b");
-  const maximo = criar("input", { type: "number", min: "1", max: "99", ariaLabel: `${trilha.rotulo}: máximo` });
+  const maximo = criar("input", { type: "number", min: "1", max: String(limiteMaximo), ariaLabel: `${trilha.rotulo}: máximo` });
   const pontos = criar("div", { className: "pontos" });
   pontos.dataset.forma = trilha.forma;
   pontos.style.setProperty("--cor", trilha.cor);
   maximo.onchange = () => {
-    const novo = Math.max(1, Math.min(99, Math.round(numero(maximo.value) ?? trilha.padrao)));
+    const novo = Math.max(1, Math.min(limiteMaximo, Math.round(numero(maximo.value) ?? trilha.padrao)));
     maximo.value = novo;
     salvar(ficha => ({ [trilha.max]: novo, [trilha.chave]: Math.min(novo, lerTrilha(ficha, trilha).atual) }));
   };
@@ -343,7 +344,7 @@ function mostrarSistema(tipo, modelo) {
 
   $("#trilhas")?.replaceChildren();
   if ($("#rotulo-regioes")) $("#rotulo-regioes").textContent = modelo.estresse ? "Estresse por região" : "Saúde por região";
-  trilhasAtivas = (modelo.trilhas || []).map(criarTrilha);
+  trilhasAtivas = [...(modelo.trilhas || []), ...(modelo.orbitalTrilhas || [])].map(criarTrilha);
 
   if (modelo.formato !== "barra") return;
   if ($("#rotulo-hp")) $("#rotulo-hp").textContent = modelo.vida;

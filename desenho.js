@@ -251,6 +251,31 @@ export function desenhar(ficha, { largura, altura }) {
     if (completo) for (const trilha of modelo.trilhas) y += trilhaNoToken(trilha, y);
   }
 
+  if (completo) {
+    const centroX = esquerda + t / 2;
+    const centroY = altura / 2;
+    for (const trilha of modelo.orbitalTrilhas || []) {
+      const { atual, max } = lerTrilha(ficha, trilha);
+      const raioOrbita = t * (trilha.orbital === 0 ? 0.53 : 0.62);
+      const raioPonto = t * 0.016;
+      const comandosCheios = [];
+      const comandosVazios = [];
+      for (let i = 0; i < max; i++) {
+        const angulo = -Math.PI / 2 + i * Math.PI * 2 / max;
+        const comandos = FORMAS.circulo(
+          centroX + Math.cos(angulo) * raioOrbita,
+          centroY + Math.sin(angulo) * raioOrbita,
+          raioPonto
+        );
+        (i < atual ? comandosCheios : comandosVazios).push(...comandos);
+      }
+      pintar(`${trilha.chave}-orbitas-vazias`, `${trilha.rotulo} vazia`, comandosVazios, FUNDO,
+        { contorno: trilha.cor, traco: raioPonto * 0.5 });
+      pintar(`${trilha.chave}-orbitas-cheias`, trilha.rotulo, comandosCheios, trilha.cor,
+        { contorno: CLARO, traco: raioPonto * 0.2 });
+    }
+  }
+
   if (modelo.formato === "mojuba") {
     let y = topo + trilhaNoToken(modelo.trilhas[0], topo);
     if (completo) {
