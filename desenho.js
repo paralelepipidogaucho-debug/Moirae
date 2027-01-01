@@ -6,7 +6,7 @@
 import {
   SISTEMAS, EMOJIS, DANOS, REGIOES, MARCAS_MOJUBA, sistema, modoVisibilidade, numero, proporcao,
   vitalidade, lerTrilha, lerRegiao, marcasMojuba, deslocamento, condicoesExtras, nivelExaustao, vidaMaxima,
-  salvamentosMorte
+  salvamentosMorte, ehDnd
 } from "./ficha.js";
 
 // Mesmos códigos do enum Command do SDK do Owlbear.
@@ -86,7 +86,7 @@ function escrever(texto, x, y, unidade) {
 }
 
 export function sinaisCondicoes(ficha, emojis = {}) {
-  if (sistema(ficha) !== "dnd") return "";
+  if (!ehDnd(ficha)) return "";
   const sinais = (Array.isArray(ficha.cond) ? ficha.cond : [])
     .filter(nome => nome !== "Exaustão" && Object.hasOwn(EMOJIS, nome))
     .map(nome => emojis[nome] || EMOJIS[nome]);
@@ -229,10 +229,10 @@ export function desenhar(ficha, { largura, altura }) {
   if (modelo.formato === "barra") {
     barraDeVida();
     let y = altura + t * 0.06;
-    if (sistema(ficha) === "dnd" && numero(ficha.hp) !== null && numero(ficha.hp) <= 0 && completo) {
-      const salvamentos = salvamentosMorte(ficha);
+    const salvamentos = salvamentosMorte(ficha);
+    if (ehDnd(ficha) && numero(ficha.hp) !== null && (numero(ficha.hp) <= 0 || salvamentos.falha > 0) && completo) {
       const valores = [
-        ...Array.from({ length: 3 }, (_, i) => i < salvamentos.sucesso ? "#2fbf86" : null),
+        ...Array.from({ length: 3 }, (_, i) => numero(ficha.hp) <= 0 && i < salvamentos.sucesso ? "#2fbf86" : null),
         ...Array.from({ length: 3 }, (_, i) => i < salvamentos.falha ? "#e5394c" : null)
       ];
       y += fileira("salvamentos-morte", "Salvaguardas contra a morte", valores, y, 0.14, "circulo");
@@ -311,7 +311,7 @@ export function desenhar(ficha, { largura, altura }) {
     tracar("regioes-texto", "Valores por região", comandos, unidade);
   }
 
-  const exaustao = sistema(ficha) === "dnd" ? nivelExaustao(ficha) : 0;
+  const exaustao = ehDnd(ficha) ? nivelExaustao(ficha) : 0;
   if (exaustao > 0) {
     const raio = t * 0.12;
     const x = esquerda + t * 1.045;

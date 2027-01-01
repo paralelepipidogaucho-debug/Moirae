@@ -2,6 +2,7 @@
 export const EXEMPLOS = {
   vampiro: { sistema: "vampiro", nome: "Chubaca", vitalidade: [1, 1, 2, 3, 0, 0, 0], vontade: 4, vontadeMax: 6, sangue: 7, sangueMax: 10 },
   dnd: { sistema: "dnd", nome: "Lira", hp: 24, hpMax: 32, temp: 6, ca: 15, desloc: 9, cond: ["Concentrando"] },
+  dnd55: { sistema: "dnd55", nome: "Lira", hp: 24, hpMax: 32, temp: 6, ca: 15, desloc: 9, cond: ["Concentrando"] },
   anoum: {
     sistema: "anoum", nome: "Davi", cabeca: 4, cabecaMax: 5, torso: 6, torsoMax: 10, bracoE: 2, bracoEMax: 6,
     bracoD: 6, bracoDMax: 6, pernaE: 0, pernaEMax: 7, pernaD: 7, pernaDMax: 7

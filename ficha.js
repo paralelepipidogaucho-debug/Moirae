@@ -41,8 +41,9 @@ const VAMPIRO = {
 };
 
 export const SISTEMAS = {
-  dnd: { nome: "D&D 5e", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true },
-  vampiro: { nome: "Vampiro: A Máscara", ...VAMPIRO },
+  dnd: { nome: "D&D 5e (2014)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true },
+  dnd55: { nome: "D&D 5.5e (2024)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true },
+  vampiro: { nome: "Vampiro: A Máscara · V20", ...VAMPIRO },
   trevas: { nome: "Vampiro: A Idade das Trevas", ...VAMPIRO },
   anoum: { nome: "Ano Um: Apocalipse", formato: "regioes" },
   mojuba: {
@@ -90,6 +91,23 @@ export const SISTEMAS = {
   oblivio: { nome: "Oblívio RPG", formato: "regioes", estresse: true }
 };
 
+export const GRUPOS_SISTEMA = [
+  { chave: "dnd", nome: "D&D", fichas: [{ chave: "dnd", nome: "5e (2014)" }, { chave: "dnd55", nome: "5.5e (2024)" }] },
+  { chave: "vampiro", nome: "Vampiro", fichas: [{ chave: "vampiro", nome: "A Máscara · V20" }, { chave: "trevas", nome: "Idade das Trevas" }] },
+  { chave: "anoum", nome: "Ano Um", fichas: [{ chave: "anoum", nome: "Apocalipse" }] },
+  { chave: "mojuba", nome: "Mojubá", fichas: [{ chave: "mojuba", nome: "Mojubá" }] },
+  { chave: "ordem", nome: "Ordem", fichas: [{ chave: "ordem", nome: "Ordem Paranormal" }] },
+  { chave: "cthulhu", nome: "Cthulhu", fichas: [{ chave: "cthulhu", nome: "Chamado de Cthulhu" }] },
+  { chave: "tormenta", nome: "Tormenta", fichas: [{ chave: "tormenta", nome: "Tormenta20" }] },
+  { chave: "mutant", nome: "Mutant", fichas: [{ chave: "mutant", nome: "Ano Zero" }] },
+  { chave: "livre", nome: "Ficha livre", fichas: [{ chave: "livre", nome: "d100" }] },
+  { chave: "oblivio", nome: "Oblívio", fichas: [{ chave: "oblivio", nome: "Oblívio RPG" }] }
+];
+
+export function ehDnd(ficha) {
+  return ["dnd", "dnd55"].includes(sistema(ficha));
+}
+
 export const EMOJIS = {
   Abençoado: "✨", Acelerado: "💨", Agarrado: "✊", Amedrontado: "😱", Atordoado: "💫", Caído: "⬇️", Cego: "🙈",
   Contido: "⛓️", Enfeitiçado: "💕", Envenenado: "🤢", Incapacitado: "🚫", Inconsciente: "💤",
@@ -126,7 +144,7 @@ export function condicoesExtras(ficha) {
 
 export function vidaMaxima(ficha) {
   const base = numero(ficha.hpMax);
-  if (base === null || sistema(ficha) !== "dnd" || nivelExaustao(ficha) < 4) return base;
+  if (base === null || !ehDnd(ficha) || nivelExaustao(ficha) < 4) return base;
   return Math.floor(base / 2);
 }
 
@@ -135,9 +153,8 @@ export function limitarVida(ficha, mudancas) {
   const max = vidaMaxima(nova);
   const reduzido = max !== null && max < numero(nova.hpMax);
   const resultado = reduzido && numero(nova.hp) > max ? { ...mudancas, hp: max } : { ...mudancas };
-  if (sistema(nova) === "dnd" && numero(nova.hp) > 0) {
+  if (ehDnd(nova) && numero(nova.hp) > 0) {
     resultado.salvamentosSucesso = 0;
-    resultado.salvamentosFalha = 0;
   }
   return resultado;
 }
@@ -232,7 +249,7 @@ export function marcasMojuba(ficha) {
 
 // ---- Importação -----------------------------------------------------------
 
-export function prepararImportacao(origem) {
+export function prepararImportacao(origem, tipo = "dnd") {
   const importado = {};
   if (typeof origem?.nome === "string" && origem.nome.trim()) importado.nome = origem.nome.trim();
   for (const chave of ["hp", "hpMax", "temp", "ca", "desloc"]) {
@@ -249,7 +266,7 @@ export function prepararImportacao(origem) {
     importado.exaust ??= Math.max(0, ...niveis.map(nivel => Number(nivel[1])));
   }
   if (!Object.keys(importado).length) throw new Error("A ficha não contém atributos compatíveis.");
-  return { ...importado, sistema: "dnd" };
+  return { ...importado, sistema: tipo };
 }
 
 const semAcento = texto => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -300,7 +317,8 @@ export function lerTextoMoirae(texto, sistemaAtual) {
     tipo = sistemaAtual === "trevas" || limpo.includes("idade das trevas") ? "trevas" : "vampiro";
   } else if (tem("hp", "ca", "temp", "desloc", "pm")) {
     tipo = limpo.includes("tormenta") ? "tormenta"
-      : ["ordem", "cthulhu", "tormenta", "livre"].includes(sistemaAtual) ? sistemaAtual : "dnd";
+      : ["ordem", "cthulhu", "tormenta", "livre"].includes(sistemaAtual) ? sistemaAtual
+        : sistemaAtual === "dnd55" ? "dnd55" : "dnd";
   }
   if (!tipo) throw new Error("Não encontrei atributos da ficha nesse texto. Copie a linha de resumo da ficha no Moirae.");
 
@@ -314,7 +332,9 @@ export function lerTextoMoirae(texto, sistemaAtual) {
 // Ficha de qualquer sistema vinda de um link ou código. Só passa o que conhecemos.
 function prepararFicha(origem) {
   const tipo = origem?.sistema;
-  if (!tipo || tipo === "dnd" || !Object.hasOwn(SISTEMAS, tipo)) return prepararImportacao(origem);
+  if (!tipo || tipo === "dnd" || tipo === "dnd55" || !Object.hasOwn(SISTEMAS, tipo)) {
+    return prepararImportacao(origem, tipo === "dnd55" ? "dnd55" : "dnd");
+  }
   const modelo = SISTEMAS[tipo];
   const chaves = [
     "hp", "hpMax", "temp", "ca",

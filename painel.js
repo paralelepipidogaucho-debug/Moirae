@@ -1,6 +1,6 @@
 import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 import {
-  CHAVE, SALA, SISTEMAS, EMOJIS, FAVOR, CONTRA, NIVEIS_EXAUSTAO, nivelExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA,
+  CHAVE, SALA, SISTEMAS, GRUPOS_SISTEMA, EMOJIS, FAVOR, CONTRA, NIVEIS_EXAUSTAO, nivelExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA, ehDnd,
   sistema, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
   lerTextoOuCodigo, salvamentosMorte
 } from "./ficha.js";
@@ -55,11 +55,6 @@ function ligarCampo(campo) {
   };
 }
 todos("[data-k]").forEach(ligarCampo);
-
-for (const [chave, modelo] of Object.entries(SISTEMAS)) {
-  $("#sistema")?.append(criar("option", { value: chave }, modelo.nome));
-}
-if ($("#sistema")) $("#sistema").onchange = evento => trocarSistema(evento.target.value);
 
 modos.forEach(item => { item.onclick = () => salvar({ visibilidade: item.dataset.modo }); });
 
@@ -255,6 +250,29 @@ function criarTrilha(trilha) {
 
 let trilhasAtivas = [];
 
+function grupoSistema(tipo) {
+  return GRUPOS_SISTEMA.find(grupo => grupo.fichas.some(ficha => ficha.chave === tipo)) || GRUPOS_SISTEMA[0];
+}
+
+function mostrarSeletoresSistema(tipo) {
+  const grupoAtual = grupoSistema(tipo);
+  $("#sistemas")?.replaceChildren(...GRUPOS_SISTEMA.map(grupo => {
+    const item = botao(grupo.nome, () => {
+      const chave = grupo === grupoAtual ? tipo : grupo.fichas[0].chave;
+      if (chave !== tipo) trocarSistema(chave);
+    });
+    item.setAttribute("aria-pressed", String(grupo === grupoAtual));
+    return item;
+  }));
+  $("#fichas-sistema")?.replaceChildren(...grupoAtual.fichas.map(ficha => {
+    const item = botao(ficha.nome, () => {
+      if (ficha.chave !== tipo) trocarSistema(ficha.chave);
+    });
+    item.setAttribute("aria-pressed", String(ficha.chave === tipo));
+    return item;
+  }));
+}
+
 function rotulosVisibilidade(modelo) {
   if (modelo.formato === "vitalidade") return ["Tudo", "Só Vitalidade"];
   if (modelo.formato === "mojuba") return ["Tudo", "Só Axé"];
@@ -266,8 +284,9 @@ function rotulosVisibilidade(modelo) {
 
 function mostrarSistema(tipo, modelo) {
   tipoRenderizado = tipo;
+  mostrarSeletoresSistema(tipo);
   for (const bloco of todos("[data-formato]")) bloco.hidden = !bloco.dataset.formato.split(" ").includes(modelo.formato);
-  if ($("#secao-condicoes")) $("#secao-condicoes").hidden = tipo !== "dnd";
+  if ($("#secao-condicoes")) $("#secao-condicoes").hidden = !ehDnd({ sistema: tipo });
   rotulosVisibilidade(modelo).forEach((texto, i) => { if (modos[i]) modos[i].textContent = texto; });
 
   $("#trilhas")?.replaceChildren();
@@ -319,7 +338,10 @@ function renderizar(forcar = false) {
   $("#barra")?.setAttribute("aria-valuetext", temp ? `${resumo}, mais ${temp} de vida temporária` : resumo);
 
   const salvamentos = salvamentosMorte(dados);
-  $("#salvamentos-morte").hidden = tipo !== "dnd" || vida === null || vida > 0;
+  const dnd = ehDnd(dados);
+  const mostrarSalvamentos = dnd && vida !== null && (vida <= 0 || salvamentos.falha > 0);
+  $("#salvamentos-morte").hidden = !mostrarSalvamentos;
+  $("#linha-sucessos").hidden = vida > 0;
   for (const [tipoSalvamento, seletor] of [["sucesso", "#morte-sucessos"], ["falha", "#morte-falhas"]]) {
     [...($(seletor)?.children || [])].forEach((bolinha, i) => {
       const marcado = i < salvamentos[tipoSalvamento];
@@ -353,8 +375,7 @@ function renderizar(forcar = false) {
   todos("[data-marca]").forEach(item => item.setAttribute("aria-pressed", marcas.includes(item.dataset.marca)));
   const modo = modoVisibilidade(dados);
   modos.forEach(item => item.setAttribute("aria-pressed", item.dataset.modo === modo));
-  if ($("#sistema")) $("#sistema").value = tipo;
-  todos("[data-sistema]").forEach(item => item.setAttribute("aria-pressed", item.dataset.sistema === tipo));
+  todos("#abas [data-sistema]").forEach(item => item.setAttribute("aria-pressed", item.dataset.sistema === tipo));
   mostrarCondicoes();
   const desloc = modelo.desloc ? deslocamento(dados) : null;
   if ($("#vida-reduzida")) {

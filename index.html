@@ -50,9 +50,15 @@
       <p id="aviso" class="bloco" role="status">Conectando ao Owlbear Rodeo…</p>
 
       <section id="ficha" class="bloco" aria-label="Ficha do token" hidden>
-        <div id="campo-sistema">
-          <label for="sistema">Sistema</label>
-          <select id="sistema"></select>
+        <div id="campo-sistema" class="seletor-sistema">
+          <fieldset>
+            <legend>Sistemas</legend>
+            <div id="sistemas" class="abas" role="group" aria-label="Sistema"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Ficha / edição</legend>
+            <div id="fichas-sistema" class="abas" role="group" aria-label="Ficha do sistema"></div>
+          </fieldset>
         </div>
         <label for="nome">Nome do personagem</label>
         <input id="nome" type="text" data-k="nome">
@@ -61,11 +67,11 @@
           <div class="legenda-barra" aria-hidden="true"><span id="rotulo-barra">Vida</span><span><b id="valor-barra">—</b> <b id="valor-temp" hidden></b></span></div>
           <div id="barra" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="vida"></div></div>
           <div id="salvamentos-morte" class="salvamentos" hidden>
-            <div class="salvamento">
+            <div id="linha-sucessos" class="salvamento">
               <span>Sucessos</span>
               <div id="morte-sucessos" class="pontos sucesso" role="group" aria-label="Sucessos nas salvaguardas contra a morte"></div>
             </div>
-            <div class="salvamento">
+            <div id="linha-falhas" class="salvamento">
               <span>Falhas</span>
               <div id="morte-falhas" class="pontos falha" role="group" aria-label="Falhas nas salvaguardas contra a morte"></div>
             </div>
