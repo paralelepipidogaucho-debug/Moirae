@@ -65,7 +65,10 @@
             <label><span id="rotulo-hp-max">Vida máx.</span><input type="number" min="0" data-k="hpMax"></label>
             <label id="campo-temp">Vida temp.<input type="number" min="0" data-k="temp"></label>
             <label id="campo-ca"><span id="rotulo-ca">CA</span><input type="number" min="0" data-k="ca"></label>
+            <label id="campo-desloc">Deslocamento (m)<input type="number" min="0" step="0.5" data-k="desloc"></label>
           </div>
+          <p id="vida-reduzida" class="dica" role="status" hidden></p>
+          <p id="desloc-atual" class="dica" role="status" hidden></p>
           <div id="recursos" class="grade" hidden></div>
         </div>
 
@@ -76,11 +79,11 @@
         </div>
 
         <div data-formato="regioes">
-          <div class="legenda-barra"><span>Saúde por região</span></div>
+          <div class="legenda-barra"><span id="rotulo-regioes">Saúde por região</span></div>
           <div id="regioes" class="regioes"></div>
         </div>
 
-        <div id="trilhas" data-formato="vitalidade mojuba"></div>
+        <div id="trilhas" data-formato="vitalidade mojuba barra trilhas"></div>
 
         <div data-formato="mojuba">
           <div class="legenda-barra"><span>Condições</span></div>
@@ -108,4 +111,67 @@
         <p id="estado-ficha" class="estado" role="status" hidden></p>
       </section>
 
-      <section id="secao-condicoes" class="bloco"
+      <section id="secao-condicoes" class="bloco" aria-labelledby="titulo-condicoes" hidden>
+        <div class="faixa">
+          <h2 id="titulo-condicoes">Condições <span id="total-condicoes" class="total"></span></h2>
+          <div id="ativas" class="ativas" role="group" aria-label="Condições ativas"></div>
+          <p id="estado-condicoes" class="estado" role="status" hidden></p>
+        </div>
+
+        <details class="grupo contra" open>
+          <summary>Contra</summary>
+          <div id="cond-contra" class="condicoes"></div>
+        </details>
+
+        <div class="grupo contra exaustao" role="group" aria-labelledby="titulo-exaustao">
+          <div class="contador">
+            <h3 id="titulo-exaustao">Exaustão</h3>
+            <button id="menos-exaustao" type="button" aria-label="Baixar 1 nível de exaustão">−</button>
+            <output id="nivel-exaustao" aria-label="Nível de exaustão">0</output>
+            <button id="mais-exaustao" type="button" aria-label="Subir 1 nível de exaustão">+</button>
+          </div>
+          <ol id="niveis-exaustao"></ol>
+          <p class="dica">Os efeitos se acumulam. Descanso longo remove 1 nível.</p>
+        </div>
+
+        <details class="grupo favor" open>
+          <summary>A favor</summary>
+          <div id="cond-favor" class="condicoes"></div>
+        </details>
+
+        <form id="outra-condicao" class="grupo">
+          <h3>Outras</h3>
+          <label for="outra-nome">Outra condição</label>
+          <input id="outra-nome" type="text" maxlength="30" placeholder="Ex.: Marcado" autocomplete="off" required disabled>
+          <div class="outra-acoes">
+            <select id="outra-tipo" aria-label="Tipo da condição" disabled><option value="favor">A favor</option><option value="contra">Contra</option></select>
+            <button class="primario" type="submit" disabled>Adicionar</button>
+          </div>
+        </form>
+
+        <details id="secao-emojis" class="alternativa">
+          <summary>Personalizar emojis</summary>
+          <div id="emojis" class="grade"></div>
+        </details>
+      </section>
+
+      <div class="bloco">
+        <details id="secao-importar">
+          <summary>Trazer ficha pronta</summary>
+          <a class="link-moirae" href="https://moirae-rpg-iasmim.yasmimfrancoliver.chatgpt.site/" target="_blank" rel="noopener">
+            <img src="icon.svg" width="32" height="32" alt="">
+            <span><b>Abrir o Moirae</b><small>Pegue sua ficha no site</small></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <form id="importacao-texto">
+            <label for="texto">Link ou resumo da ficha</label>
+            <textarea id="texto" rows="3" placeholder="Cole aqui o link ou a linha de resumo" required disabled></textarea>
+            <button class="primario" type="submit" disabled>Aplicar no token</button>
+          </form>
+          <p id="estado-importacao" class="estado" role="status" hidden></p>
+        </details>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
