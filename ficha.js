@@ -40,11 +40,92 @@ const VAMPIRO = {
   ]
 };
 
+const WOD_VITALIDADE = {
+  formato: "vitalidade",
+  trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" }
+  ]
+};
+
 export const SISTEMAS = {
   dnd: { nome: "D&D 5e (2014)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true, percepcao: true },
   dnd55: { nome: "D&D 5.5e (2024)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true, percepcao: true },
-  vampiro: { nome: "Vampiro: A Máscara · V20", ...VAMPIRO },
-  trevas: { nome: "Vampiro: A Idade das Trevas", ...VAMPIRO },
+  vampiro: { nome: "Vampiro: A Máscara · V20", ...VAMPIRO, identidade: [{ chave: "linhagem", rotulo: "Clã" }, { chave: "geracao", rotulo: "Geração" }] },
+  trevas: { nome: "Vampiro: A Idade das Trevas", ...VAMPIRO, identidade: [{ chave: "linhagem", rotulo: "Clã" }, { chave: "geracao", rotulo: "Geração" }] },
+  wodw20: { nome: "Lobisomem: O Apocalipse · W20", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "furia", max: "furiaMax", rotulo: "Fúria", padrao: 5, cor: "#c8203f", forma: "losango" },
+    { chave: "gnose", max: "gnoseMax", rotulo: "Gnose", padrao: 5, cor: "#d8edf3", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Tribo" }, { chave: "arquidao", rotulo: "Augúrio" }] },
+  wodm20: { nome: "Mago: A Ascensão · M20", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "quintessencia", max: "quintessenciaMax", rotulo: "Essência", padrao: 10, cor: "#79b9d8", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Afiliação" }, { chave: "arquidao", rotulo: "Essência" }] },
+  wodc20: { nome: "Changeling: O Sonhar · 2ª edição", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "glamour", max: "glamourMax", rotulo: "Glamour", padrao: 10, cor: "#76d0c2", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Kith" }, { chave: "arquidao", rotulo: "Corte" }] },
+  wodc20manual: { nome: "Changeling: O Sonhar · C20 · manual", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "glamour", max: "glamourMax", rotulo: "Glamour", padrao: 10, cor: "#76d0c2", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Kith" }, { chave: "arquidao", rotulo: "Corte" }] },
+  woddemon: { nome: "Demônio: A Queda · Clássico", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "fe", max: "feMax", rotulo: "Fé", padrao: 10, cor: "#d8d4aa", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Casa" }, { chave: "arquidao", rotulo: "Facção" }] },
+  wodhunter: { nome: "Caçador: A Revanche · Clássico", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "zelo", max: "zeloMax", rotulo: "Zelo", padrao: 5, cor: "#c69a45", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Credo" }, { chave: "arquidao", rotulo: "Zelo" }] },
+  wodwraith: { nome: "Aparição: O Limbo · Clássico", formato: "vitalidade", trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "caminho", max: "caminhoMax", rotulo: "Caminho", padrao: 10, cor: "#b6b9c9", forma: "losango" },
+    { chave: "corporeidade", max: "corporeidadeMax", rotulo: "Corporeidade", padrao: 10, cor: "#7b849c", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Vida" }, { chave: "arquidao", rotulo: "Morte" }] },
+  wodmummy: { nome: "Múmia: A Ressurreição · Clássico", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "sekhem", max: "sekhemMax", rotulo: "Sekhem", padrao: 10, cor: "#d7aa43", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Dinastia" }, { chave: "arquidao", rotulo: "Equilíbrio" }] },
+  w5vampire: { nome: "Vampiro: A Máscara · V5", formato: "vitalidade", trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "fome", max: "fomeMax", rotulo: "Fome", padrao: 5, inicial: 0, cor: "#c8203f", forma: "gota" },
+    { chave: "humanidade", max: "humanidadeMax", rotulo: "Humanidade", padrao: 7, cor: "#e7e1cf", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Clã" }, { chave: "geracao", rotulo: "Geração" }] },
+  w5werewolf: { nome: "Lobisomem: O Apocalipse · W5", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "ira", max: "iraMax", rotulo: "Ira", padrao: 5, inicial: 0, cor: "#c8203f", forma: "losango" },
+    { chave: "harano", max: "haranoMax", rotulo: "Harano", padrao: 5, inicial: 0, cor: "#7990a3", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Tribo" }, { chave: "arquidao", rotulo: "Augúrio" }] },
+  w5hunter: { nome: "Caçador: A Revanche · H5", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "desespero", max: "desesperoMax", rotulo: "Desespero", padrao: 5, inicial: 0, cor: "#8d8d9a", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Credo" }, { chave: "arquidao", rotulo: "Ímpeto" }] },
+  w5changeling: { nome: "Changeling: O Sonhar · 5ª edição", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "glamour", max: "glamourMax", rotulo: "Glamour", padrao: 10, cor: "#76d0c2", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Kith" }, { chave: "arquidao", rotulo: "Corte" }] },
+  codmortals: { nome: "Crônicas das Trevas · Mortais", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Virtude" }, { chave: "arquidao", rotulo: "Vício" }] },
+  codvampire: { nome: "Vampiro: O Réquiem · 2ª edição", formato: "vitalidade", trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "vitae", max: "vitaeMax", rotulo: "Vitae", padrao: 10, cor: "#c8203f", forma: "gota" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Clã" }, { chave: "arquidao", rotulo: "Coalizão" }] },
+  codwerewolf: { nome: "Lobisomem: Os Destituídos · Uratha", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "essencia", max: "essenciaMax", rotulo: "Essência", padrao: 10, cor: "#79b9d8", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Tribo" }, { chave: "arquidao", rotulo: "Augúrio" }] },
+  codmage: { nome: "Mago: O Despertar · Despertos", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "mana", max: "manaMax", rotulo: "Maná", padrao: 10, cor: "#79b9d8", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Senda" }, { chave: "arquidao", rotulo: "Ordem" }] },
+  codchangeling: { nome: "Changeling: Os Perdidos · Perdidos", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" },
+    { chave: "glamour", max: "glamourMax", rotulo: "Glamour", padrao: 10, cor: "#76d0c2", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Semblante" }, { chave: "arquidao", rotulo: "Corte" }] },
+  codhunter: { nome: "Caçador: A Vigília", ...WOD_VITALIDADE, trilhas: [
+    { chave: "vontade", max: "vontadeMax", rotulo: "Força de Vontade", padrao: 5, cor: "#f1ca85", forma: "losango" }
+  ], identidade: [{ chave: "linhagem", rotulo: "Profissão" }, { chave: "arquidao", rotulo: "Célula" }] },
   anoum: { nome: "Ano Um: Apocalipse", formato: "regioes" },
   mojuba: {
     nome: "Mojubá", formato: "mojuba",
@@ -100,7 +181,38 @@ export const SISTEMAS = {
 
 export const GRUPOS_SISTEMA = [
   { chave: "dnd", nome: "D&D", fichas: [{ chave: "dnd", nome: "5e (2014)" }, { chave: "dnd55", nome: "5.5e (2024)" }] },
-  { chave: "vampiro", nome: "Vampiro", fichas: [{ chave: "vampiro", nome: "A Máscara · V20" }, { chave: "trevas", nome: "Idade das Trevas" }] },
+  {
+    chave: "mundo-trevas",
+    nome: "Mundo das Trevas",
+    edicoes: [
+      { chave: "wod-classico", nome: "Mundo das Trevas clássico", fichas: [
+        { chave: "vampiro", nome: "Vampiro: A Máscara · V20" },
+        { chave: "trevas", nome: "Vampiro: A Idade das Trevas" },
+        { chave: "wodw20", nome: "Lobisomem: O Apocalipse · W20" },
+        { chave: "wodm20", nome: "Mago: A Ascensão · M20" },
+        { chave: "wodc20", nome: "Changeling: O Sonhar · 2ª edição" },
+        { chave: "wodc20manual", nome: "Changeling: O Sonhar · C20 · manual" },
+        { chave: "woddemon", nome: "Demônio: A Queda · Clássico" },
+        { chave: "wodhunter", nome: "Caçador: A Revanche · Clássico" },
+        { chave: "wodwraith", nome: "Aparição: O Limbo · Clássico" },
+        { chave: "wodmummy", nome: "Múmia: A Ressurreição · Clássico" }
+      ] },
+      { chave: "wod-v5", nome: "5ª edição", fichas: [
+        { chave: "w5vampire", nome: "Vampiro: A Máscara · V5" },
+        { chave: "w5werewolf", nome: "Lobisomem: O Apocalipse · W5" },
+        { chave: "w5hunter", nome: "Caçador: A Revanche · H5" },
+        { chave: "w5changeling", nome: "Changeling: O Sonhar" }
+      ] },
+      { chave: "cronicas-trevas", nome: "Crônicas das Trevas", fichas: [
+        { chave: "codmortals", nome: "Mortais" },
+        { chave: "codvampire", nome: "Vampiro: O Réquiem · 2ª edição" },
+        { chave: "codwerewolf", nome: "Lobisomem: Os Destituídos · Uratha" },
+        { chave: "codmage", nome: "Mago: O Despertar · Despertos" },
+        { chave: "codchangeling", nome: "Changeling: Os Perdidos · Perdidos" },
+        { chave: "codhunter", nome: "Caçador: A Vigília" }
+      ] }
+    ]
+  },
   { chave: "anoum", nome: "Ano Um", fichas: [{ chave: "anoum", nome: "Apocalipse" }] },
   { chave: "mojuba", nome: "Mojubá", fichas: [{ chave: "mojuba", nome: "Mojubá" }] },
   { chave: "ordem", nome: "Ordem", fichas: [{ chave: "ordem", nome: "Ordem Paranormal" }] },
@@ -321,6 +433,17 @@ export function lerTextoMoirae(texto, sistemaAtual) {
   }
   par("forca de vontade|vontade", "vontade", "vontadeMax");
   par("pontos de sangue|sangue", "sangue", "sangueMax");
+  par("furia", "furia", "furiaMax");
+  par("gnose", "gnose", "gnoseMax");
+  par("quintessencia|essencia", "quintessencia", "quintessenciaMax");
+  par("glamour", "glamour", "glamourMax");
+  par("fome", "fome", "fomeMax");
+  par("humanidade", "humanidade", "humanidadeMax");
+  par("ira", "ira", "iraMax");
+  par("harano", "harano", "haranoMax");
+  par("desespero", "desespero", "desesperoMax");
+  par("vitae", "vitae", "vitaeMax");
+  par("mana", "mana", "manaMax");
   par("axe", "axe", "axeMax");
   par("ejo", "ejo", "ejoMax");
   for (const { chave, nome } of REGIOES) par(semAcento(nome), chave, `${chave}Max`);
@@ -343,6 +466,11 @@ export function lerTextoMoirae(texto, sistemaAtual) {
   if (tem("forca", "agilidade", "raciocinio", "empatia", "mutacao", "podridao")) tipo = "mutant";
   else if (tem("axe", "ejo")) tipo = "mojuba";
   else if (tem(...REGIOES.map(regiao => regiao.chave))) tipo = contexto("oblivio", "oblivio") ? "oblivio" : "anoum";
+  else if (tem("fome", "humanidade")) tipo = "w5vampire";
+  else if (tem("ira", "harano")) tipo = "w5werewolf";
+  else if (tem("desespero")) tipo = "w5hunter";
+  else if (tem("vitae")) tipo = "codvampire";
+  else if (tem("mana")) tipo = "codmage";
   else if (tem("vitalidade", "sangue", "vontade")) {
     tipo = sistemaAtual === "trevas" || limpo.includes("idade das trevas") ? "trevas" : "vampiro";
   } else if (tem("hp", "ca", "temp", "desloc", "pm")) {
@@ -370,6 +498,7 @@ function prepararFicha(origem) {
     "hp", "hpMax", "temp", "ca", "desloc", "percepcao",
     ...(modelo.trilhas || []).flatMap(({ chave, max }) => [chave, max]),
     ...(modelo.recursos || []).map(({ chave }) => chave),
+    ...(modelo.identidade || []).map(({ chave }) => chave),
     ...REGIOES.flatMap(({ chave }) => [chave, `${chave}Max`])
   ];
   const importado = {};

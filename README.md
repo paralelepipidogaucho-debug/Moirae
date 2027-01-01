@@ -4,6 +4,9 @@ Extensão do Owlbear Rodeo que mostra a ficha do personagem no token, adaptada a
 
 | Sistema | O que aparece no token |
 | --- | --- |
+| Mundo das Trevas clássico | Vampiro V20 e Idade das Trevas, Lobisomem W20, Mago M20, Changeling 2ª/C20, Demônio, Caçador, Aparição e Múmia |
+| Mundo das Trevas 5ª edição | Vampiro V5, Lobisomem W5, Caçador H5 e Changeling |
+| Crônicas das Trevas | Mortais, Vampiro Réquiem, Lobisomem Destituídos, Mago Despertar, Changeling Perdidos e Caçador Vigília |
 | Vampiro: A Máscara V20 e A Idade das Trevas | 7 bolinhas de Vitalidade (Ileso, Contusão, Letal, Agravado), Força de Vontade e Pontos de Sangue, abaixo do token |
 | D&D 5e (2014) e 5.5e (2024) | Vida, CA, deslocamento, percepção passiva e condições. A exaustão segue as regras da edição selecionada; no 2024, cada um dos 6 níveis aplica penalidade cumulativa nos testes de d20 e no deslocamento. Com 0 PV, salvaguardas contra a morte (3 sucessos e 3 falhas); falhas continuam visíveis após recuperar PV, até serem desmarcadas |
 | Ano Um: Apocalipse | Tabela de saúde com 6 regiões do corpo |

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Moirae · Ficha para Owlbear Rodeo</title>
-  <meta name="description" content="A ficha do Moirae RPG no token do Owlbear Rodeo: Vampiro, D&amp;D, Ano Um: Apocalipse e Mojubá.">
+  <meta name="description" content="A ficha do Moirae RPG no token do Owlbear Rodeo: Mundo das Trevas, D&amp;D, Ano Um: Apocalipse e Mojubá.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="moirae.css">
   <script type="module" src="painel.js"></script>
@@ -57,7 +57,11 @@
             <div id="sistemas" class="abas" role="group" aria-label="Sistema"></div>
           </fieldset>
           <fieldset>
-            <legend>Ficha / edição</legend>
+            <legend>Edição</legend>
+            <div id="edicoes-sistema" class="abas" role="group" aria-label="Edição do sistema"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Sistema</legend>
             <div id="fichas-sistema" class="abas" role="group" aria-label="Ficha do sistema"></div>
           </fieldset>
           <button id="abrir-ficha" class="primario abrir-ficha" type="button">Abrir ficha do token</button>
@@ -68,6 +72,7 @@
             <img id="imagem-token-ficha" alt="" hidden>
             <h2 id="titulo-ficha-token"></h2>
           </div>
+        <div id="campos-identidade" class="grade" hidden></div>
         <label for="nome">Nome do personagem</label>
         <input id="nome" type="text" data-k="nome">
 

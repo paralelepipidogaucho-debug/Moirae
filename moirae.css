@@ -65,6 +65,7 @@ legend { padding: 0; }
 .seletor-sistema .abas { margin: 4px 0 0; }
 .seletor-sistema .abas button { width: auto; flex: 1 1 auto; font-size: 12px; padding-inline: 8px; }
 .seletor-sistema > p { margin: 0; color: var(--suave); font-size: 13px; }
+#grupo-edicoes { margin-top: 8px; }
 .abrir-ficha { margin-top: 16px; }
 .voltar-sistemas { width: auto; min-height: 30px; padding: 3px 8px; font-size: 12px; }
 .ficha-identidade { display: flex; align-items: center; gap: 10px; margin: 10px 0; }

@@ -262,24 +262,47 @@ function criarTrilha(trilha) {
 let trilhasAtivas = [];
 
 function grupoSistema(tipo) {
-  return GRUPOS_SISTEMA.find(grupo => grupo.fichas.some(ficha => ficha.chave === tipo)) || GRUPOS_SISTEMA[0];
+  return GRUPOS_SISTEMA.find(grupo => {
+    if (grupo.fichas?.some(ficha => ficha.chave === tipo)) return true;
+    return grupo.edicoes?.some(edicao => edicao.fichas.some(ficha => ficha.chave === tipo));
+  }) || GRUPOS_SISTEMA[0];
+}
+
+function edicaoSistema(tipo) {
+  const grupo = grupoSistema(tipo);
+  return grupo.edicoes?.find(edicao => edicao.fichas.some(ficha => ficha.chave === tipo));
 }
 
 function mostrarSeletoresSistema(tipo) {
   const grupoAtual = grupoSistema(tipo);
+  const edicaoAtual = edicaoSistema(tipo);
   $("#sistemas")?.replaceChildren(...GRUPOS_SISTEMA.map(grupo => {
     const item = botao(grupo.nome, () => {
-      const chave = grupo === grupoAtual ? tipo : grupo.fichas[0].chave;
+      if (grupo === grupoAtual) return;
+      const primeiraEdicao = grupo.edicoes?.[0];
+      const chave = primeiraEdicao?.fichas[0].chave ?? grupo.fichas[0].chave;
       if (chave !== tipo) trocarSistema(chave);
     });
     item.setAttribute("aria-pressed", String(grupo === grupoAtual));
     return item;
   }));
-  $("#fichas-sistema")?.replaceChildren(...grupoAtual.fichas.map(ficha => {
+
+  const fichas = edicaoAtual?.fichas || grupoAtual.fichas || [];
+  $("#fichas-sistema")?.replaceChildren(...fichas.map(ficha => {
     const item = botao(ficha.nome, () => {
       if (ficha.chave !== tipo) trocarSistema(ficha.chave);
     });
     item.setAttribute("aria-pressed", String(ficha.chave === tipo));
+    return item;
+  }));
+
+  const caixaEdicoes = $("#grupo-edicoes");
+  if (caixaEdicoes) caixaEdicoes.hidden = !grupoAtual.edicoes;
+  $("#edicoes-sistema")?.replaceChildren(...(grupoAtual.edicoes || []).map(edicao => {
+    const item = botao(edicao.nome, () => {
+      if (edicao !== edicaoAtual) trocarSistema(edicao.fichas[0].chave);
+    });
+    item.setAttribute("aria-pressed", String(edicao === edicaoAtual));
     return item;
   }));
 }
@@ -297,6 +320,16 @@ function mostrarSistema(tipo, modelo) {
   tipoRenderizado = tipo;
   mostrarSeletoresSistema(tipo);
   if ($("#titulo-ficha-token")) $("#titulo-ficha-token").textContent = SISTEMAS[tipo].nome;
+  if ($("#campos-identidade")) {
+    const campos = modelo.identidade || [];
+    $("#campos-identidade").hidden = !campos.length;
+    $("#campos-identidade").replaceChildren(...campos.map(({ chave, rotulo }) => {
+      const campo = criar("input", { type: "text", placeholder: rotulo });
+      campo.dataset.k = chave;
+      ligarCampo(campo);
+      return criar("label", {}, rotulo, campo);
+    }));
+  }
   for (const bloco of todos("[data-formato]")) bloco.hidden = !bloco.dataset.formato.split(" ").includes(modelo.formato);
   if ($("#secao-condicoes")) $("#secao-condicoes").hidden = telaFicha !== "ficha" || !ehDnd({ sistema: tipo });
   const efeitosExaustao = niveisExaustao({ sistema: tipo });
