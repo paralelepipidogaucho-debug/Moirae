@@ -1,13 +1,13 @@
 {
   "name": "Moirae",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "manifest_version": 1,
   "description": "Ficha rápida no token para D&D, Vampiro, Ano Um: Apocalipse e Mojubá, no padrão do Moirae RPG.",
-  "icon": "icon.png",
+  "icon": "/Moirae/icon.png",
   "background_url": "https://paralelepipidogaucho-debug.github.io/Moirae/background.html",
   "action": {
     "title": "Moirae",
-    "icon": "icon.svg",
+    "icon": "/Moirae/action-icon-1.0.3.svg",
     "popover": "https://paralelepipidogaucho-debug.github.io/Moirae/index.html",
     "width": 380,
     "height": 620
