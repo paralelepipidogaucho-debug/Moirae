@@ -91,13 +91,14 @@ export const SISTEMAS = {
 };
 
 export const EMOJIS = {
-  Agarrado: "✊", Amedrontado: "😱", Atordoado: "💫", Caído: "⬇️", Cego: "🙈",
+  Abençoado: "✨", Acelerado: "💨", Agarrado: "✊", Amedrontado: "😱", Atordoado: "💫", Caído: "⬇️", Cego: "🙈",
   Contido: "⛓️", Enfeitiçado: "💕", Envenenado: "🤢", Incapacitado: "🚫", Inconsciente: "💤",
-  Invisível: "👻", Paralisado: "⚡", Petrificado: "🗿", Surdo: "🙉", Concentrando: "🔮",
+  "Em Fúria": "😡", Escondido: "🥷", Esquivando: "🤸", Invisível: "👻",
+  Paralisado: "⚡", Petrificado: "🗿", Surdo: "🙉", Concentrando: "🔮", Voando: "🪽",
   Exaustão: "😩"
 };
 export const CONDICOES = Object.keys(EMOJIS).filter(nome => nome !== "Exaustão");
-export const FAVOR = ["Invisível", "Concentrando"];
+export const FAVOR = ["Abençoado", "Acelerado", "Concentrando", "Em Fúria", "Escondido", "Esquivando", "Invisível", "Voando"];
 export const CONTRA = CONDICOES.filter(nome => !FAVOR.includes(nome));
 
 // D&D 5e (2014). Cada nível soma os efeitos dos anteriores.

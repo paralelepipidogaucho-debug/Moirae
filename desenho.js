@@ -27,6 +27,7 @@ const TRACOS = {
   "7": "0,0 3,0 1.25,4",
   "8": "0,1 0.9,0 2.1,0 3,1 2.1,2 0.9,2 0,3 0.9,4 2.1,4 3,3 2.1,2 0.9,2 0,1",
   "9": "3,1 2,0 1,0 0,1 0,1.4 1,2.15 2,2.15 3,1.4|3,1 3,2.8 2,4 0.3,4",
+  X: "0,0 3,4|3,0 0,4",
   "/": "0.25,4 2.75,0",
   ".": "1.35,4 1.65,4",
   "-": "0.25,2 2.75,2",
@@ -89,8 +90,6 @@ export function sinaisCondicoes(ficha, emojis = {}) {
     .filter(nome => nome !== "Exaustão" && Object.hasOwn(EMOJIS, nome))
     .map(nome => emojis[nome] || EMOJIS[nome]);
   for (const { nome, tipo } of condicoesExtras(ficha)) sinais.push(`${tipo === "favor" ? "✨" : "⚠️"}${nome}`);
-  const exaustao = nivelExaustao(ficha);
-  if (exaustao > 0) sinais.push((emojis.Exaustão || EMOJIS.Exaustão) + exaustao);
   return sinais.join(" ");
 }
 
@@ -301,6 +300,23 @@ export function desenhar(ficha, { largura, altura }) {
       ];
     });
     tracar("regioes-texto", "Valores por região", comandos, unidade);
+  }
+
+  const exaustao = sistema(ficha) === "dnd" ? nivelExaustao(ficha) : 0;
+  if (exaustao > 0) {
+    const raio = t * 0.12;
+    const x = esquerda + t * 1.045;
+    const y = altura * 0.82;
+    pintar("exaustao-fundo", "Exaustão", FORMAS.circulo(x, y, raio), "#e88a2c", { contorno: CONTORNO, traco: borda });
+    const texto = `EX${exaustao}`;
+    const unidade = Math.min(raio * 0.3, 2 * raio * 0.76 / larguraTexto(texto));
+    tracar(
+      "exaustao-texto",
+      `Exaustão ${exaustao}`,
+      escrever(texto, x - larguraTexto(texto) * unidade / 2, y - 2 * unidade, unidade),
+      unidade,
+      FUNDO
+    );
   }
   return formas;
 }
