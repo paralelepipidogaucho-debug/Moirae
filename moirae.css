@@ -67,7 +67,9 @@ legend { padding: 0; }
 .seletor-sistema > p { margin: 0; color: var(--suave); font-size: 13px; }
 .abrir-ficha { margin-top: 16px; }
 .voltar-sistemas { width: auto; min-height: 30px; padding: 3px 8px; font-size: 12px; }
-#titulo-ficha-token { margin-top: 10px; color: var(--ouro); }
+.ficha-identidade { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+#imagem-token-ficha { width: 44px; height: 44px; flex: 0 0 44px; border: 2px solid var(--ouro); border-radius: 50%; object-fit: cover; background: var(--entrada); }
+#titulo-ficha-token { margin: 0; color: var(--ouro); }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 7px; margin: 10px 0; }
 #recursos { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
 .deslocamento-percepcao { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 7px; }

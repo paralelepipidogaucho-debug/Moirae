@@ -296,7 +296,7 @@ function rotulosVisibilidade(modelo) {
 function mostrarSistema(tipo, modelo) {
   tipoRenderizado = tipo;
   mostrarSeletoresSistema(tipo);
-  if ($("#titulo-ficha-token")) $("#titulo-ficha-token").textContent = `${dados.nome || "Ficha do token"} · ${SISTEMAS[tipo].nome}`;
+  if ($("#titulo-ficha-token")) $("#titulo-ficha-token").textContent = SISTEMAS[tipo].nome;
   for (const bloco of todos("[data-formato]")) bloco.hidden = !bloco.dataset.formato.split(" ").includes(modelo.formato);
   if ($("#secao-condicoes")) $("#secao-condicoes").hidden = telaFicha !== "ficha" || !ehDnd({ sistema: tipo });
   const efeitosExaustao = niveisExaustao({ sistema: tipo });
@@ -424,12 +424,30 @@ function mostrar(item, mensagem) {
   habilitar();
   estado("#aviso", mensagem);
   if (!item) {
+    mostrarImagemToken(null);
     if (trocou) mostrarTelaFicha("sistemas");
     return;
   }
+  mostrarImagemToken(item.image?.url, item.text?.plainText || item.name);
   dados = { nome: item.text?.plainText || item.name, ...item.metadata[CHAVE] };
   if (trocou) mostrarTelaFicha(temFichaSalva(item.metadata?.[CHAVE]) ? "ficha" : "sistemas");
   renderizar(trocou);
+}
+
+function mostrarImagemToken(url, nome) {
+  const imagem = $("#imagem-token-ficha");
+  if (!imagem) return;
+  imagem.alt = nome ? `Token de ${nome}` : "Token selecionado";
+  imagem.onerror = () => {
+    imagem.hidden = true;
+    imagem.removeAttribute("src");
+  };
+  imagem.hidden = typeof url !== "string" || !url;
+  if (imagem.hidden) {
+    imagem.removeAttribute("src");
+    return;
+  }
+  imagem.src = url;
 }
 
 async function atualizar() {
