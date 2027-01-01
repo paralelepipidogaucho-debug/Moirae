@@ -130,6 +130,12 @@ legend { padding: 0; }
 .pontos[data-forma=losango] button::before { border-radius: 1px; rotate: 45deg; scale: .78; }
 .pontos[data-forma=gota] button::before { border-radius: 0 50% 50%; rotate: 45deg; scale: .85; }
 .pontos progress { width: 100%; align-self: center; height: 12px; accent-color: var(--cor); }
+.salvamentos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; padding: 6px 9px; border: 1px solid var(--borda); border-radius: 8px; }
+.salvamento > span { color: var(--suave); font-size: 12px; }
+.salvamento .pontos { min-height: 30px; }
+.salvamento .pontos button { min-height: 30px; }
+.salvamento .sucesso { --cor: var(--contusao); }
+.salvamento .falha { --cor: var(--agravado); }
 
 /* Regiões */
 .regioes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 6px; }

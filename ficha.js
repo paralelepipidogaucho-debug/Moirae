@@ -134,7 +134,19 @@ export function limitarVida(ficha, mudancas) {
   const nova = { ...ficha, ...mudancas };
   const max = vidaMaxima(nova);
   const reduzido = max !== null && max < numero(nova.hpMax);
-  return reduzido && numero(nova.hp) > max ? { ...mudancas, hp: max } : mudancas;
+  const resultado = reduzido && numero(nova.hp) > max ? { ...mudancas, hp: max } : { ...mudancas };
+  if (sistema(nova) === "dnd" && numero(nova.hp) > 0) {
+    resultado.salvamentosSucesso = 0;
+    resultado.salvamentosFalha = 0;
+  }
+  return resultado;
+}
+
+export function salvamentosMorte(ficha) {
+  return {
+    sucesso: inteiro(ficha.salvamentosSucesso, 0, 3, 0),
+    falha: inteiro(ficha.salvamentosFalha, 0, 3, 0)
+  };
 }
 
 export function deslocamento(ficha) {

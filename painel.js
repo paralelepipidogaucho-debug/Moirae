@@ -2,7 +2,7 @@ import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 import {
   CHAVE, SALA, SISTEMAS, EMOJIS, FAVOR, CONTRA, NIVEIS_EXAUSTAO, nivelExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA,
   sistema, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
-  lerTextoOuCodigo
+  lerTextoOuCodigo, salvamentosMorte
 } from "./ficha.js";
 import { EXEMPLOS } from "./exemplos.js";
 import { mostrarPrevia } from "./previa.js";
@@ -135,6 +135,19 @@ for (let i = 0; i < 7; i++) {
     quadros[i] = (quadros[i] + 1) % DANOS.length;
     return { vitalidade: quadros };
   })));
+}
+
+for (const [tipo, seletor, nome] of [
+  ["sucesso", "#morte-sucessos", "Sucesso"],
+  ["falha", "#morte-falhas", "Falha"]
+]) {
+  for (let i = 0; i < 3; i++) {
+    $(seletor)?.append(botao("", () => salvar(ficha => {
+      const contagens = salvamentosMorte(ficha);
+      const chave = tipo === "sucesso" ? "salvamentosSucesso" : "salvamentosFalha";
+      return { [chave]: i < contagens[tipo] ? i : i + 1 };
+    }), { ariaLabel: `${nome} ${i + 1} de 3 nas salvaguardas contra a morte` }));
+  }
 }
 
 DANOS.forEach(({ nome }, tipo) => {
@@ -304,6 +317,17 @@ function renderizar(forcar = false) {
   $("#barra")?.classList.toggle("envolta", temp > 0);
   $("#barra")?.setAttribute("aria-valuenow", String(Math.round(parte * 100)));
   $("#barra")?.setAttribute("aria-valuetext", temp ? `${resumo}, mais ${temp} de vida temporária` : resumo);
+
+  const salvamentos = salvamentosMorte(dados);
+  $("#salvamentos-morte").hidden = tipo !== "dnd" || vida === null || vida > 0;
+  for (const [tipoSalvamento, seletor] of [["sucesso", "#morte-sucessos"], ["falha", "#morte-falhas"]]) {
+    [...($(seletor)?.children || [])].forEach((bolinha, i) => {
+      const marcado = i < salvamentos[tipoSalvamento];
+      bolinha.className = marcado ? "cheio" : "";
+      bolinha.setAttribute("aria-pressed", String(marcado));
+      bolinha.title = `${tipoSalvamento === "sucesso" ? "Sucesso" : "Falha"} ${i + 1} de 3`;
+    });
+  }
 
   const quadros = vitalidade(dados);
   if ($("#quadros")) {

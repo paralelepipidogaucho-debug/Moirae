@@ -5,7 +5,8 @@
 // Todas as coordenadas são relativas ao canto superior esquerdo do token.
 import {
   SISTEMAS, EMOJIS, DANOS, REGIOES, MARCAS_MOJUBA, sistema, modoVisibilidade, numero, proporcao,
-  vitalidade, lerTrilha, lerRegiao, marcasMojuba, deslocamento, condicoesExtras, nivelExaustao, vidaMaxima
+  vitalidade, lerTrilha, lerRegiao, marcasMojuba, deslocamento, condicoesExtras, nivelExaustao, vidaMaxima,
+  salvamentosMorte
 } from "./ficha.js";
 
 // Mesmos códigos do enum Command do SDK do Owlbear.
@@ -228,6 +229,14 @@ export function desenhar(ficha, { largura, altura }) {
   if (modelo.formato === "barra") {
     barraDeVida();
     let y = altura + t * 0.06;
+    if (sistema(ficha) === "dnd" && numero(ficha.hp) !== null && numero(ficha.hp) <= 0 && completo) {
+      const salvamentos = salvamentosMorte(ficha);
+      const valores = [
+        ...Array.from({ length: 3 }, (_, i) => i < salvamentos.sucesso ? "#2fbf86" : null),
+        ...Array.from({ length: 3 }, (_, i) => i < salvamentos.falha ? "#e5394c" : null)
+      ];
+      y += fileira("salvamentos-morte", "Salvaguardas contra a morte", valores, y, 0.14, "circulo");
+    }
     if (completo) for (const trilha of modelo.trilhas || []) y += trilhaNoToken(trilha, y);
     if (completo) for (const barra of modelo.barras || []) y += barraNoToken(barra, y);
   }

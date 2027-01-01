@@ -60,6 +60,16 @@
         <div data-formato="barra">
           <div class="legenda-barra" aria-hidden="true"><span id="rotulo-barra">Vida</span><span><b id="valor-barra">—</b> <b id="valor-temp" hidden></b></span></div>
           <div id="barra" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="vida"></div></div>
+          <div id="salvamentos-morte" class="salvamentos" hidden>
+            <div class="salvamento">
+              <span>Sucessos</span>
+              <div id="morte-sucessos" class="pontos sucesso" role="group" aria-label="Sucessos nas salvaguardas contra a morte"></div>
+            </div>
+            <div class="salvamento">
+              <span>Falhas</span>
+              <div id="morte-falhas" class="pontos falha" role="group" aria-label="Falhas nas salvaguardas contra a morte"></div>
+            </div>
+          </div>
           <div class="grade">
             <label><span id="rotulo-hp">Vida</span><input type="number" min="0" data-k="hp"></label>
             <label><span id="rotulo-hp-max">Vida máx.</span><input type="number" min="0" data-k="hpMax"></label>
