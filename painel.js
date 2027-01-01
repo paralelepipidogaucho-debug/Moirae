@@ -15,6 +15,7 @@ let id = null;
 let dados = {};
 let ultimaLeitura = 0;
 let tipoRenderizado;
+let telaFicha = "sistemas";
 let tipoDano = 1;
 let fila = Promise.resolve();
 let importando = false;
@@ -57,6 +58,17 @@ function ligarCampo(campo) {
 todos("[data-k]").forEach(ligarCampo);
 
 modos.forEach(item => { item.onclick = () => salvar({ visibilidade: item.dataset.modo }); });
+
+function mostrarTelaFicha(tela) {
+  telaFicha = tela;
+  const fichaAberta = tela === "ficha";
+  $("#selecao-sistema").hidden = fichaAberta;
+  $("#visualizacao-ficha").hidden = !fichaAberta;
+  $("#secao-condicoes").hidden = !fichaAberta || !ehDnd(dados);
+  $("#importar-ficha").hidden = !fichaAberta;
+}
+$("#abrir-ficha")?.addEventListener("click", () => mostrarTelaFicha("ficha"));
+$("#voltar-sistemas")?.addEventListener("click", () => mostrarTelaFicha("sistemas"));
 
 function alternarCondicao(nome) {
   return salvar(ficha => {
@@ -284,8 +296,9 @@ function rotulosVisibilidade(modelo) {
 function mostrarSistema(tipo, modelo) {
   tipoRenderizado = tipo;
   mostrarSeletoresSistema(tipo);
+  if ($("#titulo-ficha-token")) $("#titulo-ficha-token").textContent = `${dados.nome || "Ficha do token"} · ${SISTEMAS[tipo].nome}`;
   for (const bloco of todos("[data-formato]")) bloco.hidden = !bloco.dataset.formato.split(" ").includes(modelo.formato);
-  if ($("#secao-condicoes")) $("#secao-condicoes").hidden = !ehDnd({ sistema: tipo });
+  if ($("#secao-condicoes")) $("#secao-condicoes").hidden = telaFicha !== "ficha" || !ehDnd({ sistema: tipo });
   const efeitosExaustao = niveisExaustao({ sistema: tipo });
   $("#niveis-exaustao")?.replaceChildren(...efeitosExaustao.map(efeito => criar("li", {}, efeito)));
   if ($("#dica-exaustao")) {
@@ -405,6 +418,7 @@ function mostrar(item, mensagem) {
   if (!id && $("#secao-condicoes")) $("#secao-condicoes").hidden = true;
   if (trocou) {
     tipoRenderizado = undefined;
+    mostrarTelaFicha("sistemas");
     estado("#estado-ficha");
     estado("#estado-importacao");
   }
@@ -545,7 +559,11 @@ function iniciarDemonstracao() {
   if ($("#aviso")) $("#aviso").hidden = true;
   if ($("#ficha")) $("#ficha").hidden = false;
   if ($("#secao-emojis")) $("#secao-emojis").hidden = true;
-  if ($("#campo-sistema")) $("#campo-sistema").hidden = true;
+  if ($("#selecao-sistema")) $("#selecao-sistema").hidden = true;
+  if ($("#visualizacao-ficha")) $("#visualizacao-ficha").hidden = false;
+  if ($("#importar-ficha")) $("#importar-ficha").hidden = false;
+  if ($("#secao-condicoes")) $("#secao-condicoes").hidden = false;
+  telaFicha = "ficha";
   id = "demo";
   for (const chave of Object.keys(EXEMPLOS)) {
     const aba = botao(SISTEMAS[chave].nome, () => trocarSistema(chave));

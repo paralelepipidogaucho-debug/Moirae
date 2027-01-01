@@ -50,7 +50,8 @@
       <p id="aviso" class="bloco" role="status">Conectando ao Owlbear Rodeo…</p>
 
       <section id="ficha" class="bloco" aria-label="Ficha do token" hidden>
-        <div id="campo-sistema" class="seletor-sistema">
+        <div id="selecao-sistema" class="seletor-sistema">
+          <p>Escolha o sistema e a edição para este token.</p>
           <fieldset>
             <legend>Sistemas</legend>
             <div id="sistemas" class="abas" role="group" aria-label="Sistema"></div>
@@ -59,7 +60,11 @@
             <legend>Ficha / edição</legend>
             <div id="fichas-sistema" class="abas" role="group" aria-label="Ficha do sistema"></div>
           </fieldset>
+          <button id="abrir-ficha" class="primario abrir-ficha" type="button">Abrir ficha do token</button>
         </div>
+        <div id="visualizacao-ficha" hidden>
+          <button id="voltar-sistemas" class="voltar-sistemas" type="button">← Sistemas e edições</button>
+          <h2 id="titulo-ficha-token"></h2>
         <label for="nome">Nome do personagem</label>
         <input id="nome" type="text" data-k="nome">
 
@@ -128,6 +133,7 @@
           </div>
         </fieldset>
         <p id="estado-ficha" class="estado" role="status" hidden></p>
+        </div>
       </section>
 
       <section id="secao-condicoes" class="bloco" aria-labelledby="titulo-condicoes" hidden>
@@ -174,7 +180,7 @@
         </details>
       </section>
 
-      <div class="bloco">
+      <div id="importar-ficha" class="bloco">
         <details id="secao-importar">
           <summary>Trazer ficha pronta</summary>
           <a class="link-moirae" href="https://moirae-rpg-iasmim.yasmimfrancoliver.chatgpt.site/" target="_blank" rel="noopener">

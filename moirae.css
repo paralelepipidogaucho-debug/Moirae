@@ -58,12 +58,16 @@ button[aria-pressed=true] { border-color: var(--ouro); color: var(--ouro); backg
 summary { color: var(--ouro); cursor: pointer; font-weight: 600; padding: 3px 0; }
 .alternativa { margin-top: 10px; }
 .alternativa summary { color: var(--suave); font-size: 13px; font-weight: 500; }
-#campo-sistema { margin-bottom: 10px; }
+#selecao-sistema { margin-bottom: 10px; }
 fieldset { border: 0; padding: 0; margin: 14px 0 0; min-width: 0; }
 legend { padding: 0; }
 .seletor-sistema fieldset { margin-top: 8px; }
 .seletor-sistema .abas { margin: 4px 0 0; }
 .seletor-sistema .abas button { width: auto; flex: 1 1 auto; font-size: 12px; padding-inline: 8px; }
+.seletor-sistema > p { margin: 0; color: var(--suave); font-size: 13px; }
+.abrir-ficha { margin-top: 16px; }
+.voltar-sistemas { width: auto; min-height: 30px; padding: 3px 8px; font-size: 12px; }
+#titulo-ficha-token { margin-top: 10px; color: var(--ouro); }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 7px; margin: 10px 0; }
 #recursos { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
 .deslocamento-percepcao { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 7px; }
