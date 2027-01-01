@@ -1,4 +1,4 @@
-import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+import OBR from "./owlbear-sdk.js";
 import {
   CHAVE, SALA, SISTEMAS, GRUPOS_SISTEMA, EMOJIS, FAVOR, CONTRA, nivelExaustao, niveisExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA, ehDnd,
   sistema, temFichaSalva, completarFichaComDemonstracao, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
@@ -509,6 +509,11 @@ function salvar(mudanca, alvo = id) {
     EXEMPLOS[sistema(dados)] = dados;
     renderizar();
     return Promise.resolve(true);
+  }
+  if (id === alvo) {
+    const otimista = typeof mudanca === "function" ? mudanca(dados) : mudanca;
+    dados = { ...dados, ...limitarVida(dados, otimista) };
+    renderizar();
   }
   const operacao = fila.then(async () => {
     try {

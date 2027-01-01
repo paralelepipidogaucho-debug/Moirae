@@ -1,4 +1,4 @@
-import OBR, { buildPath, buildText } from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
+import OBR, { buildPath, buildText } from "./owlbear-sdk.js";
 import { CHAVE, MARCA, SALA } from "./ficha.js";
 import { desenhar, sinaisCondicoes } from "./desenho.js";
 
@@ -135,7 +135,7 @@ let emCurso = false;
 let pendente = false;
 let tentativas = 0;
 
-function agendar(espera = 220) {
+function agendar(espera = 60) {
   clearTimeout(temporizador);
   temporizador = setTimeout(sincronizar, espera);
 }
@@ -221,10 +221,10 @@ async function sincronizar() {
 
     if (pendente) {
       pendente = false;
-      agendar(220);
+      agendar(60);
     } else if (falhou && tentativas < 2) {
       tentativas++;
-      agendar(800 * tentativas);
+      agendar(300 * tentativas);
     }
   }
 }
@@ -240,22 +240,22 @@ async function iniciarMarcadores() {
   OBR.scene.onReadyChange(() => {
     geracao++;
     tentativas = 0;
-    agendar(150);
+    agendar(40);
   });
 
-  OBR.scene.items.onChange(() => agendar(220));
-  OBR.room.onMetadataChange(() => agendar(220));
-  OBR.party.onChange(() => agendar(220));
+  OBR.scene.items.onChange(() => agendar(40));
+  OBR.room.onMetadataChange(() => agendar(60));
+  OBR.party.onChange(() => agendar(60));
   OBR.player.onChange((jogador) => {
     eu = {
       id: jogador.id ?? eu.id,
       role: jogador.role ?? eu.role,
       connectionId: jogador.connectionId ?? eu.connectionId,
     };
-    agendar(220);
+    agendar(60);
   });
 
-  agendar(150);
+  agendar(40);
 }
 
 if (OBR.isReady) iniciarMarcadores();

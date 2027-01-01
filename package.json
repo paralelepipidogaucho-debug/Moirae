@@ -1,0 +1,28 @@
+{
+  "name": "moirae",
+  "version": "1.0.0",
+  "description": "Extensão do Owlbear Rodeo que mostra a ficha do personagem no token, adaptada a cada sistema do Moirae RPG. É uma cópia da extensão Morae, com o dado com estrela como ícone.",
+  "main": "desenho.js",
+  "scripts": {
+    "build": "esbuild owlbear-sdk-entry.js --bundle --format=esm --minify --outfile=owlbear-sdk.js",
+    "test": "node --check painel.js && node --check marcadores.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paralelepipidogaucho-debug/Moirae.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/paralelepipidogaucho-debug/Moirae/issues"
+  },
+  "homepage": "https://github.com/paralelepipidogaucho-debug/Moirae#readme",
+  "dependencies": {
+    "@owlbear-rodeo/sdk": "3.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
