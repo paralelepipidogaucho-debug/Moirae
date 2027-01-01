@@ -10,17 +10,16 @@ Extensão do Owlbear Rodeo em JavaScript puro, sem build. O Netlify publica `pub
 - `public/previa.js`: desenha as mesmas formas em SVG na demonstração.
 - `public/painel.js`, `index.html`, `moirae.css`: painel da extensão e página fora do Owlbear.
 - `public/exemplos.js`: personagens fictícios, usados só na demonstração.
-- `netlify/functions/maxrpg.mts`: lê fichas públicas do MaxRPG em `/api/maxrpg`.
 
 ## Decisões
 
 - A ficha fica nos metadados do token (`CHAVE` em `ficha.js`). Não há banco de dados. Mudar `CHAVE`, `MARCA` ou `SALA` faz as fichas existentes sumirem.
 - As chaves são diferentes das da Morae para as duas extensões não disputarem os mesmos marcadores.
-- Um sistema novo entra em `SISTEMAS`. O campo `formato` (`barra`, `vitalidade`, `regioes`, `mojuba`) escolhe o desenho e os blocos `data-formato` do painel.
+- Um sistema novo entra em `SISTEMAS`. O campo `formato` (`barra`, `vitalidade`, `regioes`, `mojuba`, `trilhas`) escolhe o desenho e os blocos `data-formato` do painel.
 - Cada forma precisa de um `tipo` único por token: é por ele que `marcadores.js` atualiza em vez de recriar.
 - Letras e números no token são traços (`TRACOS`). Um caractere fora da tabela vira hífen.
 - Só um cliente desenha por vez: o mestre, ou o dono do token quando não há mestre na sala.
-- O Moirae RPG exige login e não oferece leitura externa. A ligação é por texto colado (`lerTextoMoirae`).
+- O Moirae RPG exige login e não oferece leitura externa. A ligação é por link com os dados (`#ficha=`) ou texto colado (`lerTextoOuCodigo`).
 
 ## Convenções
 

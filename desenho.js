@@ -5,7 +5,7 @@
 // Todas as coordenadas são relativas ao canto superior esquerdo do token.
 import {
   SISTEMAS, EMOJIS, DANOS, REGIOES, MARCAS_MOJUBA, sistema, modoVisibilidade, numero, proporcao,
-  vitalidade, lerTrilha, lerRegiao, marcasMojuba
+  vitalidade, lerTrilha, lerRegiao, marcasMojuba, deslocamento, condicoesExtras, nivelExaustao, vidaMaxima
 } from "./ficha.js";
 
 // Mesmos códigos do enum Command do SDK do Owlbear.
@@ -39,6 +39,8 @@ const TRACOS = {
   E: "3,0 0,0 0,4 3,4|0,2 2.3,2",
   F: "3,0 0,0 0,4|0,2 2.3,2",
   L: "0,0 0,4 3,4",
+  N: "0,4 0,0 3,4 3,0",
+  S: "3,0.6 2.3,0 0.7,0 0,0.6 0,1.4 0.7,2 2.3,2 3,2.6 3,3.4 2.3,4 0.7,4 0,3.4",
   P: "0,4 0,0 2.2,0 3,0.7 3,1.5 2.2,2.2 0,2.2",
   T: "0,0 3,0|1.5,0 1.5,4"
 };
@@ -86,7 +88,8 @@ export function sinaisCondicoes(ficha, emojis = {}) {
   const sinais = (Array.isArray(ficha.cond) ? ficha.cond : [])
     .filter(nome => nome !== "Exaustão" && Object.hasOwn(EMOJIS, nome))
     .map(nome => emojis[nome] || EMOJIS[nome]);
-  const exaustao = numero(ficha.exaust);
+  for (const { nome, tipo } of condicoesExtras(ficha)) sinais.push(`${tipo === "favor" ? "✨" : "⚠️"}${nome}`);
+  const exaustao = nivelExaustao(ficha);
   if (exaustao > 0) sinais.push((emojis.Exaustão || EMOJIS.Exaustão) + exaustao);
   return sinais.join(" ");
 }
@@ -115,8 +118,9 @@ export function desenhar(ficha, { largura, altura }) {
   };
 
   function barraDeVida() {
-    const hp = numero(ficha.hp);
-    const hpMax = numero(ficha.hpMax);
+    const hpMax = vidaMaxima(ficha);
+    const lido = numero(ficha.hp);
+    const hp = lido === null || hpMax === null || hpMax === numero(ficha.hpMax) ? lido : Math.min(lido, hpMax);
     const defesa = modelo.defesa ? numero(ficha.ca) : null;
     const temp = modelo.temp ? Math.max(0, numero(ficha.temp) ?? 0) : 0;
     const a = t * 0.12;
@@ -145,6 +149,14 @@ export function desenhar(ficha, { largura, altura }) {
         pintar("temp-fundo", "Vida temporária", retangulo(caixa.x, caixa.y, caixa.largura, selo), "#1f6fc4", { traco: borda });
         centralizar("temp-numero", "Valor da vida temporária", `+${temp}`, caixa);
       }
+    }
+    const desloc = modelo.desloc && completo ? deslocamento(ficha) : null;
+    if (desloc) {
+      const l = selo * 1.4;
+      const caixa = { x: barra.x + (barra.largura - l) / 2, y: barra.y - selo - t * 0.04, largura: l, altura: selo };
+      pintar("desloc-fundo", "Deslocamento", retangulo(caixa.x, caixa.y, l, selo),
+        desloc.atual < desloc.base ? "#a32639" : "#2c7a5b", { traco: borda });
+      centralizar("desloc-numero", "Valor do deslocamento", String(desloc.atual), caixa);
     }
     if (defesa !== null) {
       const caixa = { x: barra.x + barra.largura - selo, y: barra.y - selo - t * (temp ? 0.04 : 0.017), largura: selo, altura: selo };
@@ -192,9 +204,39 @@ export function desenhar(ficha, { largura, altura }) {
     return caixa.altura + t * 0.012;
   }
 
+  function barraNoToken({ chave, max, sigla, nome, cor }, y) {
+    const atual = numero(ficha[chave]);
+    const maximo = numero(ficha[max]);
+    if (atual === null && maximo === null) return 0;
+    const x = largura * 0.05;
+    const l = largura * 0.9;
+    const a = t * 0.11;
+    pintar(`${chave}-fundo`, nome, retangulo(x, y, l, a), FUNDO, { traco: borda });
+    const parte = proporcao(atual, maximo);
+    if (parte > 0) pintar(`${chave}-barra`, nome, retangulo(x + borda, y + borda, (l - 2 * borda) * parte, a - 2 * borda), cor);
+    const unidade = a * 0.15;
+    const valor = maximo === null ? String(atual) : `${atual ?? "-"}/${maximo}`;
+    const base = y + (a - 4 * unidade) / 2;
+    tracar(`${chave}-numero`, nome, [
+      ...escrever(sigla, x + l * 0.05, base, unidade),
+      ...escrever(valor, x + l * 0.95 - larguraTexto(valor) * unidade, base, unidade)
+    ], unidade);
+    return a + t * 0.012;
+  }
+
   const topo = altura + t * 0.02;
 
-  if (modelo.formato === "barra") barraDeVida();
+  if (modelo.formato === "barra") {
+    barraDeVida();
+    let y = altura + t * 0.06;
+    if (completo) for (const trilha of modelo.trilhas || []) y += trilhaNoToken(trilha, y);
+    if (completo) for (const barra of modelo.barras || []) y += barraNoToken(barra, y);
+  }
+
+  if (modelo.formato === "trilhas") {
+    let y = topo;
+    for (const trilha of modelo.trilhas) if (completo || !trilha.extra) y += trilhaNoToken(trilha, y);
+  }
 
   if (modelo.formato === "vitalidade") {
     let y = topo + fileira("vitalidade", "Vitalidade", vitalidade(ficha).map(dano => DANOS[dano].cor), topo, 0.14, "circulo");
@@ -237,7 +279,10 @@ export function desenhar(ficha, { largura, altura }) {
       const y = topo + Math.floor(i / 2) * (a + t * 0.015);
       const parte = proporcao(atual, max);
       // Região zerada fica toda vermelha.
-      const cor = atual !== null && atual <= 0 ? "#a32639" : parte > 0.5 ? "#2c8f68" : "#b87a1d";
+      // No Estresse é o contrário: vermelho quando enche.
+      const cor = modelo.estresse
+        ? (parte >= 1 ? "#a32639" : parte >= 0.5 ? "#b87a1d" : "#2c8f68")
+        : atual !== null && atual <= 0 ? "#a32639" : parte > 0.5 ? "#2c8f68" : "#b87a1d";
       const cheia = cor === "#a32639" ? 1 : parte;
       fundos.push(...retangulo(x, y, l, a, t * 0.03));
       if (cheia > 0) cores[cor].push(...retangulo(x + borda, y + borda, (l - 2 * borda) * cheia, a - 2 * borda, t * 0.02));

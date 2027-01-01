@@ -41,7 +41,7 @@ const VAMPIRO = {
 };
 
 export const SISTEMAS = {
-  dnd: { nome: "D&D 5e", formato: "barra", vida: "Vida", defesa: "CA", temp: true },
+  dnd: { nome: "D&D 5e", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true },
   vampiro: { nome: "Vampiro: A Máscara", ...VAMPIRO },
   trevas: { nome: "Vampiro: A Idade das Trevas", ...VAMPIRO },
   anoum: { nome: "Ano Um: Apocalipse", formato: "regioes" },
@@ -54,6 +54,11 @@ export const SISTEMAS = {
   },
   ordem: {
     nome: "Ordem Paranormal", formato: "barra", vida: "PV", defesa: "Defesa",
+    // Barras no token, abaixo da vida. Os valores são os campos de `recursos`.
+    barras: [
+      { chave: "pe", max: "peMax", sigla: "PE", nome: "Pontos de Esforço", cor: "#a8741a" },
+      { chave: "san", max: "sanMax", sigla: "SAN", nome: "Sanidade", cor: "#2f6fc4" }
+    ],
     recursos: [
       { chave: "pe", rotulo: "PE" }, { chave: "peMax", rotulo: "PE máx." },
       { chave: "san", rotulo: "Sanidade" }, { chave: "sanMax", rotulo: "Sanidade máx." }
@@ -62,7 +67,27 @@ export const SISTEMAS = {
   cthulhu: {
     nome: "Chamado de Cthulhu", formato: "barra", vida: "PV",
     recursos: [{ chave: "san", rotulo: "Sanidade" }, { chave: "pm", rotulo: "Pontos de Magia" }]
-  }
+  },
+  tormenta: {
+    nome: "Tormenta20", formato: "barra", vida: "PV", defesa: "Defesa", temp: true,
+    trilhas: [{ chave: "pm", max: "pmMax", rotulo: "Pontos de Mana", padrao: 3, cor: "#3d9cff", forma: "losango" }]
+  },
+  mutant: {
+    nome: "Mutant: Ano Zero", formato: "trilhas",
+    trilhas: [
+      { chave: "forca", max: "forcaMax", rotulo: "Força", padrao: 4, cor: "#e5394c", forma: "circulo" },
+      { chave: "agilidade", max: "agilidadeMax", rotulo: "Agilidade", padrao: 4, cor: "#3fc08d", forma: "circulo" },
+      { chave: "raciocinio", max: "raciocinioMax", rotulo: "Raciocínio", padrao: 4, cor: "#3d9cff", forma: "circulo" },
+      { chave: "empatia", max: "empatiaMax", rotulo: "Empatia", padrao: 4, cor: "#f1ca85", forma: "circulo" },
+      { chave: "mutacao", max: "mutacaoMax", rotulo: "Pontos de Mutação", padrao: 10, inicial: 0, cor: "#8a63c9", forma: "losango", extra: true },
+      { chave: "podridao", max: "podridaoMax", rotulo: "Podridão", padrao: 10, inicial: 0, cor: "#e88a2c", forma: "gota", extra: true }
+    ]
+  },
+  livre: {
+    nome: "Ficha livre · d100", formato: "barra", vida: "Vida",
+    trilhas: [{ chave: "recurso", max: "recursoMax", rotulo: "Recurso", padrao: 10, cor: "#8a63c9", forma: "circulo" }]
+  },
+  oblivio: { nome: "Oblívio RPG", formato: "regioes", estresse: true }
 };
 
 export const EMOJIS = {
@@ -72,6 +97,55 @@ export const EMOJIS = {
   Exaustão: "😩"
 };
 export const CONDICOES = Object.keys(EMOJIS).filter(nome => nome !== "Exaustão");
+export const FAVOR = ["Invisível", "Concentrando"];
+export const CONTRA = CONDICOES.filter(nome => !FAVOR.includes(nome));
+
+// D&D 5e (2014). Cada nível soma os efeitos dos anteriores.
+export const NIVEIS_EXAUSTAO = [
+  "Desvantagem em testes de habilidade",
+  "Deslocamento reduzido à metade",
+  "Desvantagem em ataques e salvaguardas",
+  "Máximo de pontos de vida reduzido à metade",
+  "Deslocamento reduzido a 0",
+  "Morte"
+];
+export const SEM_DESLOCAMENTO = ["Agarrado", "Atordoado", "Contido", "Inconsciente", "Paralisado", "Petrificado"];
+
+export const nivelExaustao = ficha => Math.max(0, Math.min(6, Math.round(numero(ficha.exaust) ?? 0)));
+
+export function condicoesAtivas(ficha) {
+  const lidas = Array.isArray(ficha.cond) ? ficha.cond : [];
+  return CONDICOES.filter(nome => lidas.includes(nome));
+}
+
+export function condicoesExtras(ficha) {
+  return [["extraFavor", "favor"], ["extraContra", "contra"]].flatMap(([chave, tipo]) =>
+    (Array.isArray(ficha[chave]) ? ficha[chave] : []).map(nome => ({ nome, tipo, chave })));
+}
+
+export function vidaMaxima(ficha) {
+  const base = numero(ficha.hpMax);
+  if (base === null || sistema(ficha) !== "dnd" || nivelExaustao(ficha) < 4) return base;
+  return Math.floor(base / 2);
+}
+
+export function limitarVida(ficha, mudancas) {
+  const nova = { ...ficha, ...mudancas };
+  const max = vidaMaxima(nova);
+  const reduzido = max !== null && max < numero(nova.hpMax);
+  return reduzido && numero(nova.hp) > max ? { ...mudancas, hp: max } : mudancas;
+}
+
+export function deslocamento(ficha) {
+  const base = numero(ficha.desloc);
+  if (base === null) return null;
+  const nivel = nivelExaustao(ficha);
+  const causas = condicoesAtivas(ficha).filter(nome => SEM_DESLOCAMENTO.includes(nome));
+  if (nivel >= 5) causas.push(`Exaustão ${nivel}`);
+  if (causas.length) return { base, atual: 0, causas };
+  if (nivel >= 2) return { base, atual: Math.round(base * 5) / 10, causas: [`Exaustão ${nivel}`] };
+  return { base, atual: base, causas };
+}
 
 export function sistema(ficha) {
   return Object.hasOwn(SISTEMAS, ficha.sistema) ? ficha.sistema : "dnd";
@@ -132,7 +206,10 @@ export function lerTrilha(ficha, trilha) {
 }
 
 export function lerRegiao(ficha, chave) {
-  return { atual: numero(ficha[chave]), max: numero(ficha[`${chave}Max`]) };
+  const atual = numero(ficha[chave]);
+  const max = numero(ficha[`${chave}Max`]);
+  const zerado = SISTEMAS[sistema(ficha)].estresse && atual === null && max !== null;
+  return { atual: zerado ? 0 : atual, max };
 }
 
 export function marcasMojuba(ficha) {
@@ -142,17 +219,10 @@ export function marcasMojuba(ficha) {
 
 // ---- Importação -----------------------------------------------------------
 
-export function extrairIdMaxRPG(link) {
-  const url = new URL(link);
-  const rota = /^\/personagens\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i.exec(url.pathname);
-  if (url.origin !== "https://maxrpg.io" || url.username || url.password || !rota) throw new Error();
-  return rota[1];
-}
-
 export function prepararImportacao(origem) {
   const importado = {};
   if (typeof origem?.nome === "string" && origem.nome.trim()) importado.nome = origem.nome.trim();
-  for (const chave of ["hp", "hpMax", "temp", "ca"]) {
+  for (const chave of ["hp", "hpMax", "temp", "ca", "desloc"]) {
     const valor = numero(origem?.[chave]);
     if (valor !== null) importado[chave] = valor;
   }
@@ -198,14 +268,27 @@ export function lerTextoMoirae(texto, sistemaAtual) {
   par("vida temporaria|vida temp\\.?|pv temporarios?|pv temp\\.?", "temp");
   par("pontos de vida|vida|pv", "hp", "hpMax");
   par("classe de armadura|ca", "ca");
+  const desloc = /(?:^|[^a-z])(?:deslocamento|desloc\.?)\s*:?\s*(\d+(?:[.,]\d+)?)/.exec(limpo);
+  if (desloc) achado.desloc = Number(desloc[1].replace(",", "."));
+
+  const contexto = (id, termo) => sistemaAtual === id || limpo.includes(termo);
+  if (contexto("tormenta", "tormenta")) par("pontos de mana|mana|pm", "pm", "pmMax");
+  if (contexto("mutant", "mutant")) {
+    for (const [rotulo, chave] of [["forca", "forca"], ["agilidade", "agilidade"], ["raciocinio|inteligencia", "raciocinio"], ["empatia", "empatia"],
+      ["pontos de mutacao|mutacao", "mutacao"], ["podridao", "podridao"]]) par(rotulo, chave, `${chave}Max`);
+  }
 
   const tem = (...chaves) => chaves.some(chave => achado[chave] !== undefined);
   let tipo;
-  if (tem("axe", "ejo")) tipo = "mojuba";
-  else if (tem(...REGIOES.map(regiao => regiao.chave))) tipo = "anoum";
+  if (tem("forca", "agilidade", "raciocinio", "empatia", "mutacao", "podridao")) tipo = "mutant";
+  else if (tem("axe", "ejo")) tipo = "mojuba";
+  else if (tem(...REGIOES.map(regiao => regiao.chave))) tipo = contexto("oblivio", "oblivio") ? "oblivio" : "anoum";
   else if (tem("vitalidade", "sangue", "vontade")) {
     tipo = sistemaAtual === "trevas" || limpo.includes("idade das trevas") ? "trevas" : "vampiro";
-  } else if (tem("hp", "ca", "temp")) tipo = "dnd";
+  } else if (tem("hp", "ca", "temp", "desloc", "pm")) {
+    tipo = limpo.includes("tormenta") ? "tormenta"
+      : ["ordem", "cthulhu", "tormenta", "livre"].includes(sistemaAtual) ? sistemaAtual : "dnd";
+  }
   if (!tipo) throw new Error("Não encontrei atributos da ficha nesse texto. Copie a linha de resumo da ficha no Moirae.");
 
   // Só o resumo em linha única começa pelo nome do personagem.
@@ -215,14 +298,44 @@ export function lerTextoMoirae(texto, sistemaAtual) {
   return { ...achado, sistema: tipo };
 }
 
-// Um campo só para texto do Moirae ou código JSON da ficha.
+// Ficha de qualquer sistema vinda de um link ou código. Só passa o que conhecemos.
+function prepararFicha(origem) {
+  const tipo = origem?.sistema;
+  if (!tipo || tipo === "dnd" || !Object.hasOwn(SISTEMAS, tipo)) return prepararImportacao(origem);
+  const modelo = SISTEMAS[tipo];
+  const chaves = [
+    "hp", "hpMax", "temp", "ca",
+    ...(modelo.trilhas || []).flatMap(({ chave, max }) => [chave, max]),
+    ...(modelo.recursos || []).map(({ chave }) => chave),
+    ...REGIOES.flatMap(({ chave }) => [chave, `${chave}Max`])
+  ];
+  const importado = {};
+  if (typeof origem.nome === "string" && origem.nome.trim()) importado.nome = origem.nome.trim();
+  for (const chave of chaves) {
+    const valor = numero(origem[chave]);
+    if (valor !== null) importado[chave] = valor;
+  }
+  if (Array.isArray(origem.vitalidade)) importado.vitalidade = vitalidade(origem);
+  if (Array.isArray(origem.marcas)) importado.marcas = marcasMojuba(origem);
+  if (!Object.keys(importado).length) throw new Error("A ficha não contém atributos compatíveis.");
+  return { ...importado, sistema: tipo };
+}
+
+// Um campo só para o link da ficha, o resumo do Moirae ou o código JSON.
 export function lerTextoOuCodigo(texto, sistemaAtual) {
-  if (!texto.trim().startsWith("{")) return lerTextoMoirae(texto, sistemaAtual);
+  const entrada = texto.trim();
+  const ehLink = /^https?:\/\/\S+$/i.test(entrada);
+  if (!ehLink && !entrada.startsWith("{")) return lerTextoMoirae(texto, sistemaAtual);
+  let codigo = entrada;
+  if (ehLink) {
+    codigo = /[#?&]ficha=([^&]+)/.exec(entrada)?.[1];
+    if (!codigo) throw new Error("Esse link não traz os dados da ficha. Cole o link de exportação ou a linha de resumo.");
+  }
   let origem;
   try {
-    origem = JSON.parse(texto);
+    origem = JSON.parse(ehLink ? decodeURIComponent(codigo) : codigo);
   } catch {
-    throw new Error("Código inválido. Cole o código completo da ficha.");
+    throw new Error(ehLink ? "Link incompleto. Copie o link inteiro da ficha." : "Código inválido. Cole o código completo da ficha.");
   }
-  return prepararImportacao(origem);
+  return prepararFicha(origem);
 }

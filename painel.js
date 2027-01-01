@@ -2,7 +2,7 @@ import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 import {
   CHAVE, SALA, SISTEMAS, EMOJIS, CONDICOES, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA,
   sistema, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
-  extrairIdMaxRPG, prepararImportacao, lerTextoOuCodigo
+  lerTextoOuCodigo
 } from "./ficha.js";
 import { EXEMPLOS } from "./exemplos.js";
 import { mostrarPrevia } from "./previa.js";
@@ -403,35 +403,10 @@ async function importar(campo, carregar) {
   }
 }
 
-async function carregarMaxRPG(link) {
-  let idFicha;
-  try {
-    idFicha = extrairIdMaxRPG(link);
-  } catch {
-    throw new Error("Cole o link de compartilhamento de uma ficha do MaxRPG.");
-  }
-  let resposta;
-  let ficha;
-  try {
-    resposta = await fetch(`/api/maxrpg?id=${idFicha}`, { signal: AbortSignal.timeout(12000) });
-    ficha = await resposta.json();
-  } catch {
-    throw new Error("Não foi possível consultar o MaxRPG. Tente novamente.");
-  }
-  if (!resposta.ok) throw new Error(ficha.erro || "Não foi possível importar a ficha.");
-  return prepararImportacao(ficha);
-}
-
 if ($("#importacao-texto")) {
   $("#importacao-texto").onsubmit = evento => {
     evento.preventDefault();
     importar($("#texto"), async texto => lerTextoOuCodigo(texto, sistema(dados)));
-  };
-}
-if ($("#importacao")) {
-  $("#importacao").onsubmit = evento => {
-    evento.preventDefault();
-    importar($("#link"), carregarMaxRPG);
   };
 }
 if ($("#dano")) $("#dano").onclick = () => aplicar(-1);
