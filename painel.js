@@ -1,6 +1,6 @@
 import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 import {
-  CHAVE, SALA, SISTEMAS, EMOJIS, CONDICOES, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA,
+  CHAVE, SALA, SISTEMAS, EMOJIS, FAVOR, CONTRA, NIVEIS_EXAUSTAO, nivelExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA,
   sistema, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
   lerTextoOuCodigo
 } from "./ficha.js";
@@ -36,7 +36,7 @@ function estado(seletor, texto = "", tipo = "") {
 }
 
 function habilitar() {
-  for (const controle of todos("form input, form textarea, form button")) {
+  for (const controle of todos("form input, form textarea, form select, form button")) {
     controle.disabled = !id || importando;
   }
 }
@@ -63,13 +63,70 @@ if ($("#sistema")) $("#sistema").onchange = evento => trocarSistema(evento.targe
 
 modos.forEach(item => { item.onclick = () => salvar({ visibilidade: item.dataset.modo }); });
 
-for (const nome of CONDICOES) {
-  const item = botao(nome, () => salvar(ficha => {
-    const cond = Array.isArray(ficha.cond) ? ficha.cond : [];
+function alternarCondicao(nome) {
+  return salvar(ficha => {
+    const cond = condicoesAtivas(ficha);
     return { cond: cond.includes(nome) ? cond.filter(outra => outra !== nome) : [...cond, nome] };
-  }));
-  item.dataset.cond = nome;
-  $("#cond")?.append(item);
+  });
+}
+
+for (const [seletor, nomes] of [["#cond-contra", CONTRA], ["#cond-favor", FAVOR]]) {
+  for (const nome of nomes) {
+    const item = botao(`${EMOJIS[nome]} ${nome}`, () => alternarCondicao(nome));
+    item.dataset.cond = nome;
+    $(seletor)?.append(item);
+  }
+}
+
+NIVEIS_EXAUSTAO.forEach(efeito => $("#niveis-exaustao")?.append(criar("li", {}, efeito)));
+function mudarExaustao(passo) {
+  salvar(ficha => ({ exaust: Math.max(0, Math.min(6, nivelExaustao(ficha) + passo)) }));
+}
+if ($("#menos-exaustao")) $("#menos-exaustao").onclick = () => mudarExaustao(-1);
+if ($("#mais-exaustao")) $("#mais-exaustao").onclick = () => mudarExaustao(1);
+
+if ($("#outra-condicao")) {
+  $("#outra-condicao").onsubmit = async evento => {
+    evento.preventDefault();
+    const campo = $("#outra-nome");
+    const nome = campo.value.trim();
+    if (!nome) return;
+    const chave = $("#outra-tipo").value === "favor" ? "extraFavor" : "extraContra";
+    const salvo = await salvar(ficha => {
+      const lista = Array.isArray(ficha[chave]) ? ficha[chave] : [];
+      return { [chave]: lista.includes(nome) ? lista : [...lista, nome] };
+    });
+    if (salvo) campo.value = "";
+    else estado("#estado-condicoes", "Não foi possível adicionar a condição.", "erro");
+  };
+}
+
+// Lista do topo: tudo o que está valendo no token. Tocar remove.
+let ativasDesenhadas;
+function mostrarCondicoes() {
+  const cond = condicoesAtivas(dados);
+  const extras = condicoesExtras(dados);
+  const nivel = nivelExaustao(dados);
+  todos("[data-cond]").forEach(item => item.setAttribute("aria-pressed", cond.includes(item.dataset.cond)));
+  if ($("#nivel-exaustao")) $("#nivel-exaustao").textContent = nivel;
+  [...($("#niveis-exaustao")?.children || [])].forEach((linha, i) => linha.classList.toggle("ativo", i < nivel));
+
+  const total = cond.length + extras.length + (nivel ? 1 : 0);
+  if ($("#total-condicoes")) $("#total-condicoes").textContent = total || "";
+  const assinatura = JSON.stringify([id, cond, extras, nivel]);
+  if (assinatura === ativasDesenhadas) return;
+  ativasDesenhadas = assinatura;
+  estado("#estado-condicoes");
+
+  const ficha = (texto, tipo, remover) => botao(`${texto} ×`, remover, { className: tipo, title: "Remover" });
+  const itens = [
+    ...cond.map(nome => ficha(`${EMOJIS[nome]} ${nome}`, FAVOR.includes(nome) ? "favor" : "contra", () => alternarCondicao(nome))),
+    ...extras.map(({ nome, tipo, chave }) => ficha(nome, tipo, () => salvar(atual => (
+      { [chave]: (Array.isArray(atual[chave]) ? atual[chave] : []).filter(outra => outra !== nome) }
+    )))),
+    ...(nivel ? [ficha(`${EMOJIS.Exaustão} Exaustão ${nivel}`, "contra", () => salvar({ exaust: 0 }))] : [])
+  ];
+  $("#ativas")?.replaceChildren(...(itens.length ? itens : [criar("span", { className: "dica" }, "Nenhuma condição ativa.")]));
 }
 
 for (let i = 0; i < 7; i++) {
@@ -97,7 +154,8 @@ mostrarTipoDano();
 for (const { chave, nome } of REGIOES) {
   const mudar = passo => () => salvar(ficha => {
     const { atual, max } = lerRegiao(ficha, chave);
-    return { [chave]: Math.max(0, Math.min(max ?? Infinity, (atual ?? max ?? 0) + passo)) };
+    const padrao = SISTEMAS[sistema(ficha)].estresse ? 0 : max ?? 0;
+    return { [chave]: Math.max(0, Math.min(max ?? Infinity, (atual ?? padrao) + passo)) };
   });
   const campo = (k, rotulo) => {
     const entrada = criar("input", { type: "number", min: "0", placeholder: rotulo, ariaLabel: `${nome}: ${rotulo}` });
@@ -188,6 +246,7 @@ function rotulosVisibilidade(modelo) {
   if (modelo.formato === "vitalidade") return ["Tudo", "Só Vitalidade"];
   if (modelo.formato === "mojuba") return ["Tudo", "Só Axé"];
   if (modelo.formato === "regioes") return ["Com números", "Só barras"];
+  if (modelo.formato === "trilhas") return ["Tudo", "Só atributos"];
   const sufixo = modelo.defesa ? ` + ${modelo.defesa}` : "";
   return [`${modelo.vida} com nº${sufixo}`, `Barra${sufixo}`];
 }
@@ -199,6 +258,7 @@ function mostrarSistema(tipo, modelo) {
   rotulosVisibilidade(modelo).forEach((texto, i) => { if (modos[i]) modos[i].textContent = texto; });
 
   $("#trilhas")?.replaceChildren();
+  if ($("#rotulo-regioes")) $("#rotulo-regioes").textContent = modelo.estresse ? "Estresse por região" : "Saúde por região";
   trilhasAtivas = (modelo.trilhas || []).map(criarTrilha);
 
   if (modelo.formato !== "barra") return;
@@ -209,6 +269,7 @@ function mostrarSistema(tipo, modelo) {
   $("#barra")?.setAttribute("aria-label", modelo.vida);
   if ($("#campo-ca")) $("#campo-ca").hidden = !modelo.defesa;
   if ($("#campo-temp")) $("#campo-temp").hidden = !modelo.temp;
+  if ($("#campo-desloc")) $("#campo-desloc").hidden = !modelo.desloc;
   const recursos = modelo.recursos || [];
   if ($("#recursos")) {
     $("#recursos").hidden = !recursos.length;
@@ -227,8 +288,10 @@ function renderizar(forcar = false) {
   if (tipo !== tipoRenderizado) mostrarSistema(tipo, modelo);
   for (const campo of todos("[data-k]")) escrever(campo, dados[campo.dataset.k], forcar);
 
-  const vida = numero(dados.hp);
-  const maximo = numero(dados.hpMax);
+  const maximo = vidaMaxima(dados);
+  const reduzido = maximo !== numero(dados.hpMax);
+  const lida = numero(dados.hp);
+  const vida = reduzido && lida !== null ? Math.min(lida, maximo) : lida;
   const temp = modelo.temp ? Math.max(0, numero(dados.temp) ?? 0) : 0;
   const parte = proporcao(vida, maximo);
   const resumo = maximo !== null ? `${vida ?? "—"}/${maximo}` : String(vida ?? "—");
@@ -256,7 +319,9 @@ function renderizar(forcar = false) {
     const { atual, max } = lerRegiao(dados, medida.dataset.regiao);
     const saude = proporcao(atual, max);
     if (medida.firstChild) medida.firstChild.style.transform = `scaleX(${saude})`;
-    medida.dataset.nivel = atual !== null && atual <= 0 ? "zerada" : saude > 0.5 ? "bem" : "ferida";
+    medida.dataset.nivel = modelo.estresse
+      ? (saude >= 1 ? "zerada" : saude >= 0.5 ? "ferida" : "bem")
+      : atual !== null && atual <= 0 ? "zerada" : saude > 0.5 ? "bem" : "ferida";
   }
   trilhasAtivas.forEach(atualizarTrilha => atualizarTrilha(forcar));
 
@@ -266,9 +331,17 @@ function renderizar(forcar = false) {
   modos.forEach(item => item.setAttribute("aria-pressed", item.dataset.modo === modo));
   if ($("#sistema")) $("#sistema").value = tipo;
   todos("[data-sistema]").forEach(item => item.setAttribute("aria-pressed", item.dataset.sistema === tipo));
-  const cond = Array.isArray(dados.cond) ? dados.cond : [];
-  todos("[data-cond]").forEach(item => item.setAttribute("aria-pressed", cond.includes(item.dataset.cond)));
-  if ($("#exaustao")) $("#exaustao").value = dados.exaust || "0";
+  mostrarCondicoes();
+  const desloc = modelo.desloc ? deslocamento(dados) : null;
+  if ($("#vida-reduzida")) {
+    $("#vida-reduzida").textContent = reduzido ? `Vida máxima agora: ${maximo} (Exaustão ${nivelExaustao(dados)})` : "";
+    $("#vida-reduzida").hidden = !reduzido;
+  }
+  if ($("#desloc-atual")) {
+    const mudou = Boolean(desloc) && desloc.atual < desloc.base;
+    $("#desloc-atual").textContent = mudou ? `Deslocamento agora: ${desloc.atual} m (${desloc.causas.join(", ")})` : "";
+    $("#desloc-atual").hidden = !mudou;
+  }
   if (demo && $("#desenho")) mostrarPrevia($("#desenho"), dados);
 }
 
@@ -310,7 +383,7 @@ function agendarAtualizacao() {
 function salvar(mudanca, alvo = id) {
   if (!alvo) return Promise.resolve(false);
   if (demo) {
-    dados = { ...dados, ...(typeof mudanca === "function" ? mudanca(dados) : mudanca) };
+    dados = { ...dados, ...limitarVida(dados, typeof mudanca === "function" ? mudanca(dados) : mudanca) };
     EXEMPLOS[sistema(dados)] = dados;
     renderizar();
     return Promise.resolve(true);
@@ -320,7 +393,7 @@ function salvar(mudanca, alvo = id) {
       const [item] = await OBR.scene.items.getItems([alvo]);
       if (!item) throw new Error();
       const ficha = item.metadata[CHAVE] || {};
-      const camposEditados = typeof mudanca === "function" ? mudanca(ficha) : mudanca;
+      const camposEditados = limitarVida(ficha, typeof mudanca === "function" ? mudanca(ficha) : mudanca);
       await OBR.scene.items.updateItems([item], itens => {
         itens[0].metadata[CHAVE] = { ...ficha, ...camposEditados };
       });
@@ -363,7 +436,8 @@ function aplicar(sinal) {
     }
     let vida = numero(ficha.hp) ?? 0;
     const temp = modelo.temp ? Math.max(0, numero(ficha.temp) ?? 0) : 0;
-    const maximo = numero(ficha.hpMax);
+    const maximo = vidaMaxima(ficha);
+    if (maximo !== null && maximo < numero(ficha.hpMax)) vida = Math.min(vida, maximo);
     const alteracao = {};
     if (sinal < 0) {
       const absorvido = Math.min(temp, quantidade);
@@ -411,7 +485,6 @@ if ($("#importacao-texto")) {
 }
 if ($("#dano")) $("#dano").onclick = () => aplicar(-1);
 if ($("#cura")) $("#cura").onclick = () => aplicar(1);
-if ($("#exaustao")) $("#exaustao").onchange = evento => salvar({ exaust: evento.target.value });
 
 function iniciarDemonstracao() {
   document.body.classList.add("demo");

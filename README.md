@@ -5,10 +5,15 @@ Extensão do Owlbear Rodeo que mostra a ficha do personagem no token, adaptada a
 | Sistema | O que aparece no token |
 | --- | --- |
 | Vampiro: A Máscara e A Idade das Trevas | 7 bolinhas de Vitalidade (Ileso, Contusão, Letal, Agravado), Força de Vontade e Pontos de Sangue, abaixo do token |
-| D&D 5e | Vida e CA. Com vida temporária, a barra fica envolta em azul |
+| D&D 5e (2014) | Vida, CA, deslocamento e condições. Com vida temporária, a barra fica envolta em azul |
 | Ano Um: Apocalipse | Tabela de saúde com 6 regiões do corpo |
 | Mojubá | Axé, Ejó e as 4 condições |
-| Ordem Paranormal e Chamado de Cthulhu | Barra de vida, como na extensão original |
+| Tormenta20 | PV, Defesa, vida temporária e Pontos de Mana |
+| Mutant: Ano Zero | 4 atributos, Pontos de Mutação e Podridão |
+| Ficha livre · d100 | Barra de vida e um recurso |
+| Oblívio RPG | Estresse nas 6 regiões do corpo |
+| Ordem Paranormal | Vida, Defesa, PE e Sanidade |
+| Chamado de Cthulhu | Barra de vida, como na extensão original |
 
 ## Instalar
 
@@ -16,7 +21,7 @@ No perfil do Owlbear Rodeo, adicione uma extensão com o endereço https://paral
 
 ## Tecnologias
 
-HTML, CSS e JavaScript sem etapa de build, SDK do Owlbear Rodeo (via esm.sh) e uma Netlify Function para importar fichas do MaxRPG.
+HTML, CSS e JavaScript sem etapa de build, SDK do Owlbear Rodeo (via esm.sh).
 
 ## Rodar localmente
 
@@ -29,5 +34,5 @@ Fora do Owlbear, a página inicial mostra uma demonstração com personagens de 
 ## Próximos passos
 
 - Testar a gravação e o desenho no token em uma sala real do Owlbear Rodeo (Ja verificado).
-- Conferir a importação com uma ficha real via link do site https://moirae-rpg-iasmim.yasmimfrancoliver.chatgpt.site/.
+- Fazer o botão de exportar link no site https://moirae-rpg-iasmim.yasmimfrancoliver.chatgpt.site/.
 - Sincronizar com o Moirae RPG quando o site oferecer exportação ou compartilhamento da ficha.
