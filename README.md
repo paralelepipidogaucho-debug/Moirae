@@ -26,7 +26,7 @@ No painel, escolha primeiro o sistema e a edição e então abra a ficha do toke
 
 ## Tecnologias
 
-HTML, CSS e JavaScript sem etapa de build, SDK do Owlbear Rodeo (via esm.sh).
+HTML, CSS e JavaScript. SDK do Owlbear Rodeo empacotado localmente no projeto.
 
 ## Rodar localmente
 

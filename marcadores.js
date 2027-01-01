@@ -1,4 +1,4 @@
-import OBR, { buildPath, buildText } from "./owlbear-sdk.js";
+import OBR, { buildPath, buildText } from "./owlbear-sdk.js?v=1.0.4";
 import { CHAVE, MARCA, SALA } from "./ficha.js";
 import { desenhar, sinaisCondicoes } from "./desenho.js";
 
@@ -256,6 +256,7 @@ async function iniciarMarcadores() {
   });
 
   agendar(40);
+  setInterval(() => agendar(40), 500);
 }
 
 if (OBR.isReady) iniciarMarcadores();
