@@ -1,7 +1,7 @@
 import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 import {
   CHAVE, SALA, SISTEMAS, GRUPOS_SISTEMA, EMOJIS, FAVOR, CONTRA, nivelExaustao, niveisExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA, ehDnd,
-  sistema, temFichaSalva, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
+  sistema, temFichaSalva, completarFichaComDemonstracao, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
   lerTextoOuCodigo, salvamentosMorte
 } from "./ficha.js";
 import { EXEMPLOS } from "./exemplos.js";
@@ -291,7 +291,7 @@ function mostrarSeletoresSistema(tipo) {
   const fichas = edicaoAtual?.fichas || grupoAtual.fichas || [];
   $("#fichas-sistema")?.replaceChildren(...fichas.map(ficha => {
     const item = botao(ficha.nome, () => {
-      if (ficha.chave !== tipo) trocarSistema(ficha.chave);
+      if (ficha.chave !== tipo || grupoAtual.chave === "mundo-trevas") trocarSistema(ficha.chave);
     });
     item.setAttribute("aria-pressed", String(ficha.chave === tipo));
     return item;
@@ -542,7 +542,13 @@ function salvar(mudanca, alvo = id) {
 }
 
 function trocarSistema(chave) {
-  if (!demo) return salvar({ sistema: chave });
+  if (!demo) {
+    if (grupoSistema(chave).chave === "mundo-trevas") {
+      const nomeToken = dados.nome;
+      return salvar(ficha => completarFichaComDemonstracao(ficha, chave, EXEMPLOS[chave], nomeToken));
+    }
+    return salvar({ sistema: chave });
+  }
   dados = EXEMPLOS[chave];
   document.body.style.setProperty("--aura", { anoum: "#27576b", mojuba: "#1b6653", vampiro: "#7d1f38", trevas: "#6b3418" }[chave] || "#60358d");
   renderizar(true);

@@ -327,6 +327,27 @@ export function temFichaSalva(ficha) {
   return Boolean(ficha && typeof ficha === "object" && !Array.isArray(ficha) && Object.keys(ficha).length);
 }
 
+export function completarFichaComDemonstracao(ficha, tipo, exemplo, nomeToken) {
+  const modelo = SISTEMAS[tipo];
+  if (!modelo || !exemplo) return { sistema: tipo };
+
+  const chaves = [
+    ...(modelo.trilhas || []).flatMap(({ chave, max }) => [chave, max]),
+    ...(modelo.orbitalTrilhas || []).flatMap(({ chave, max }) => [chave, max]),
+    ...(modelo.identidade || []).map(({ chave }) => chave),
+    ...(modelo.formato === "vitalidade" ? ["vitalidade"] : []),
+    ...(modelo.formato === "regioes" ? REGIOES.flatMap(({ chave }) => [chave, `${chave}Max`]) : []),
+    ...(modelo.formato === "barra" ? ["hp", "hpMax", "temp", "ca", "desloc", "percepcao"] : []),
+    ...(modelo.recursos || []).map(({ chave }) => chave)
+  ];
+  const mudanca = { sistema: tipo };
+  for (const chave of chaves) {
+    if (ficha[chave] === undefined && exemplo[chave] !== undefined) mudanca[chave] = exemplo[chave];
+  }
+  if (ficha.nome === undefined || ficha.nome === "") mudanca.nome = nomeToken || exemplo.nome;
+  return mudanca;
+}
+
 export function modoVisibilidade(ficha) {
   return ["barra", "oculto"].includes(ficha.visibilidade) ? ficha.visibilidade : "completo";
 }
