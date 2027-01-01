@@ -1,7 +1,7 @@
 import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 import {
   CHAVE, SALA, SISTEMAS, GRUPOS_SISTEMA, EMOJIS, FAVOR, CONTRA, nivelExaustao, niveisExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA, ehDnd,
-  sistema, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
+  sistema, temFichaSalva, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
   lerTextoOuCodigo, salvamentosMorte
 } from "./ficha.js";
 import { EXEMPLOS } from "./exemplos.js";
@@ -418,14 +418,17 @@ function mostrar(item, mensagem) {
   if (!id && $("#secao-condicoes")) $("#secao-condicoes").hidden = true;
   if (trocou) {
     tipoRenderizado = undefined;
-    mostrarTelaFicha("sistemas");
     estado("#estado-ficha");
     estado("#estado-importacao");
   }
   habilitar();
   estado("#aviso", mensagem);
-  if (!item) return;
+  if (!item) {
+    if (trocou) mostrarTelaFicha("sistemas");
+    return;
+  }
   dados = { nome: item.text?.plainText || item.name, ...item.metadata[CHAVE] };
+  if (trocou) mostrarTelaFicha(temFichaSalva(item.metadata?.[CHAVE]) ? "ficha" : "sistemas");
   renderizar(trocou);
 }
 

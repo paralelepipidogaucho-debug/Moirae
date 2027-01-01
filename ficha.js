@@ -206,6 +206,10 @@ export function sistema(ficha) {
   return Object.hasOwn(SISTEMAS, ficha.sistema) ? ficha.sistema : "dnd";
 }
 
+export function temFichaSalva(ficha) {
+  return Boolean(ficha && typeof ficha === "object" && !Array.isArray(ficha) && Object.keys(ficha).length);
+}
+
 export function modoVisibilidade(ficha) {
   return ["barra", "oculto"].includes(ficha.visibilidade) ? ficha.visibilidade : "completo";
 }
