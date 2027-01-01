@@ -1,6 +1,6 @@
 import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 import {
-  CHAVE, SALA, SISTEMAS, GRUPOS_SISTEMA, EMOJIS, FAVOR, CONTRA, NIVEIS_EXAUSTAO, nivelExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA, ehDnd,
+  CHAVE, SALA, SISTEMAS, GRUPOS_SISTEMA, EMOJIS, FAVOR, CONTRA, nivelExaustao, niveisExaustao, condicoesAtivas, condicoesExtras, deslocamento, vidaMaxima, limitarVida, DANOS, NIVEIS_VITALIDADE, REGIOES, MARCAS_MOJUBA, ehDnd,
   sistema, modoVisibilidade, numero, proporcao, vitalidade, ferir, curarVitalidade, lerTrilha, lerRegiao, marcasMojuba,
   lerTextoOuCodigo, salvamentosMorte
 } from "./ficha.js";
@@ -73,7 +73,6 @@ for (const [seletor, nomes] of [["#cond-contra", CONTRA], ["#cond-favor", FAVOR]
   }
 }
 
-NIVEIS_EXAUSTAO.forEach(efeito => $("#niveis-exaustao")?.append(criar("li", {}, efeito)));
 function mudarExaustao(passo) {
   salvar(ficha => ({ exaust: Math.max(0, Math.min(6, nivelExaustao(ficha) + passo)) }));
 }
@@ -287,6 +286,13 @@ function mostrarSistema(tipo, modelo) {
   mostrarSeletoresSistema(tipo);
   for (const bloco of todos("[data-formato]")) bloco.hidden = !bloco.dataset.formato.split(" ").includes(modelo.formato);
   if ($("#secao-condicoes")) $("#secao-condicoes").hidden = !ehDnd({ sistema: tipo });
+  const efeitosExaustao = niveisExaustao({ sistema: tipo });
+  $("#niveis-exaustao")?.replaceChildren(...efeitosExaustao.map(efeito => criar("li", {}, efeito)));
+  if ($("#dica-exaustao")) {
+    $("#dica-exaustao").textContent = tipo === "dnd55"
+      ? "As penalidades são cumulativas. Descanso longo remove 1 nível; 6 níveis causam a morte."
+      : "Os efeitos se acumulam. Descanso longo remove 1 nível.";
+  }
   rotulosVisibilidade(modelo).forEach((texto, i) => { if (modos[i]) modos[i].textContent = texto; });
 
   $("#trilhas")?.replaceChildren();
@@ -302,11 +308,13 @@ function mostrarSistema(tipo, modelo) {
   if ($("#campo-ca")) $("#campo-ca").hidden = !modelo.defesa;
   if ($("#campo-temp")) $("#campo-temp").hidden = !modelo.temp;
   if ($("#campo-desloc")) $("#campo-desloc").hidden = !modelo.desloc;
+  if ($("#campo-percepcao")) $("#campo-percepcao").hidden = !modelo.percepcao;
+  if ($("#deslocamento-percepcao")) $("#deslocamento-percepcao").hidden = !modelo.desloc && !modelo.percepcao;
   const recursos = modelo.recursos || [];
   if ($("#recursos")) {
     $("#recursos").hidden = !recursos.length;
-    $("#recursos").replaceChildren(...recursos.map(({ chave, rotulo }) => {
-      const campo = criar("input", { type: "number", min: "0" });
+    $("#recursos").replaceChildren(...recursos.map(({ chave, rotulo, padrao }) => {
+      const campo = criar("input", { type: "number", min: "0", placeholder: padrao === undefined ? "" : String(padrao) });
       campo.dataset.k = chave;
       ligarCampo(campo);
       return criar("label", {}, rotulo, campo);

@@ -5,7 +5,7 @@ Extensão do Owlbear Rodeo que mostra a ficha do personagem no token, adaptada a
 | Sistema | O que aparece no token |
 | --- | --- |
 | Vampiro: A Máscara V20 e A Idade das Trevas | 7 bolinhas de Vitalidade (Ileso, Contusão, Letal, Agravado), Força de Vontade e Pontos de Sangue, abaixo do token |
-| D&D 5e (2014) e 5.5e (2024) | Vida, CA, deslocamento e condições. Com 0 PV, salvaguardas contra a morte (3 sucessos e 3 falhas); falhas continuam visíveis após recuperar PV, até serem desmarcadas. Com vida temporária, a barra fica envolta em azul |
+| D&D 5e (2014) e 5.5e (2024) | Vida, CA, deslocamento, percepção passiva e condições. A exaustão segue as regras da edição selecionada; no 2024, cada um dos 6 níveis aplica penalidade cumulativa nos testes de d20 e no deslocamento. Com 0 PV, salvaguardas contra a morte (3 sucessos e 3 falhas); falhas continuam visíveis após recuperar PV, até serem desmarcadas |
 | Ano Um: Apocalipse | Tabela de saúde com 6 regiões do corpo |
 | Mojubá | Axé, Ejó e as 4 condições |
 | Tormenta20 | PV, Defesa, vida temporária e Pontos de Mana |
@@ -13,7 +13,7 @@ Extensão do Owlbear Rodeo que mostra a ficha do personagem no token, adaptada a
 | Ficha livre · d100 | Barra de vida e um recurso |
 | Oblívio RPG | Estresse nas 6 regiões do corpo |
 | Ordem Paranormal | Vida, Defesa, PE e Sanidade |
-| Chamado de Cthulhu | Barra de vida, como na extensão original |
+| Chamado de Cthulhu | PV e barras de Sanidade e Pontos de Magia |
 
 ## Instalar
 

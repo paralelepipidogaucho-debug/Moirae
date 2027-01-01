@@ -5,7 +5,7 @@
 // Todas as coordenadas são relativas ao canto superior esquerdo do token.
 import {
   SISTEMAS, EMOJIS, DANOS, REGIOES, MARCAS_MOJUBA, sistema, modoVisibilidade, numero, proporcao,
-  vitalidade, lerTrilha, lerRegiao, marcasMojuba, deslocamento, condicoesExtras, nivelExaustao, vidaMaxima,
+  vitalidade, lerTrilha, lerRegiao, marcasMojuba, deslocamento, condicoesExtras, nivelExaustao, vidaMaxima, maximoBarra,
   salvamentosMorte, ehDnd
 } from "./ficha.js";
 
@@ -204,9 +204,9 @@ export function desenhar(ficha, { largura, altura }) {
     return caixa.altura + t * 0.012;
   }
 
-  function barraNoToken({ chave, max, sigla, nome, cor }, y) {
+  function barraNoToken({ chave, max, maxPadrao, sigla, nome, cor }, y) {
     const atual = numero(ficha[chave]);
-    const maximo = numero(ficha[max]);
+    const maximo = maximoBarra(ficha, { max, maxPadrao });
     if (atual === null && maximo === null) return 0;
     const x = largura * 0.05;
     const l = largura * 0.9;

@@ -66,6 +66,7 @@ legend { padding: 0; }
 .seletor-sistema .abas button { width: auto; flex: 1 1 auto; font-size: 12px; padding-inline: 8px; }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 7px; margin: 10px 0; }
 #recursos { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.deslocamento-percepcao { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 7px; }
 
 /* Link para o site do Moirae */
 .link-moirae { display: flex; align-items: center; gap: 10px; margin-top: 9px; padding: 10px 12px; border: 1px solid var(--ouro); border-radius: 10px; background: linear-gradient(120deg, #2c2550, #1a2148); text-decoration: none; }

@@ -81,7 +81,10 @@
             <label><span id="rotulo-hp-max">Vida máx.</span><input type="number" min="0" data-k="hpMax"></label>
             <label id="campo-temp">Vida temp.<input type="number" min="0" data-k="temp"></label>
             <label id="campo-ca"><span id="rotulo-ca">CA</span><input type="number" min="0" data-k="ca"></label>
-            <label id="campo-desloc">Deslocamento (m)<input type="number" min="0" step="0.5" data-k="desloc"></label>
+            <div id="deslocamento-percepcao" class="deslocamento-percepcao">
+              <label id="campo-desloc">Deslocamento (m)<input type="number" min="0" step="0.5" data-k="desloc"></label>
+              <label id="campo-percepcao">Percepção passiva<input type="number" min="0" data-k="percepcao"></label>
+            </div>
           </div>
           <p id="vida-reduzida" class="dica" role="status" hidden></p>
           <p id="desloc-atual" class="dica" role="status" hidden></p>
@@ -147,7 +150,7 @@
             <button id="mais-exaustao" type="button" aria-label="Subir 1 nível de exaustão">+</button>
           </div>
           <ol id="niveis-exaustao"></ol>
-          <p class="dica">Os efeitos se acumulam. Descanso longo remove 1 nível.</p>
+          <p id="dica-exaustao" class="dica">Os efeitos se acumulam. Descanso longo remove 1 nível.</p>
         </div>
 
         <details class="grupo favor" open>

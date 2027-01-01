@@ -41,8 +41,8 @@ const VAMPIRO = {
 };
 
 export const SISTEMAS = {
-  dnd: { nome: "D&D 5e (2014)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true },
-  dnd55: { nome: "D&D 5.5e (2024)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true },
+  dnd: { nome: "D&D 5e (2014)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true, percepcao: true },
+  dnd55: { nome: "D&D 5.5e (2024)", formato: "barra", vida: "Vida", defesa: "CA", temp: true, desloc: true, percepcao: true },
   vampiro: { nome: "Vampiro: A Máscara · V20", ...VAMPIRO },
   trevas: { nome: "Vampiro: A Idade das Trevas", ...VAMPIRO },
   anoum: { nome: "Ano Um: Apocalipse", formato: "regioes" },
@@ -67,7 +67,14 @@ export const SISTEMAS = {
   },
   cthulhu: {
     nome: "Chamado de Cthulhu", formato: "barra", vida: "PV",
-    recursos: [{ chave: "san", rotulo: "Sanidade" }, { chave: "pm", rotulo: "Pontos de Magia" }]
+    barras: [
+      { chave: "san", max: "sanMax", maxPadrao: 99, sigla: "SAN", nome: "Sanidade", cor: "#8a63c9" },
+      { chave: "pm", max: "pmMax", maxPadrao: 20, sigla: "PM", nome: "Pontos de Magia", cor: "#3d9cff" }
+    ],
+    recursos: [
+      { chave: "san", rotulo: "Sanidade" }, { chave: "sanMax", rotulo: "Sanidade máx.", padrao: 99 },
+      { chave: "pm", rotulo: "Pontos de Magia" }, { chave: "pmMax", rotulo: "Pontos de Magia máx.", padrao: 20 }
+    ]
   },
   tormenta: {
     nome: "Tormenta20", formato: "barra", vida: "PV", defesa: "Defesa", temp: true,
@@ -128,9 +135,18 @@ export const NIVEIS_EXAUSTAO = [
   "Deslocamento reduzido a 0",
   "Morte"
 ];
+export const NIVEIS_EXAUSTAO_2024 = [
+  "−2 nos testes de d20 e −1,5 m de deslocamento",
+  "−4 nos testes de d20 e −3 m de deslocamento",
+  "−6 nos testes de d20 e −4,5 m de deslocamento",
+  "−8 nos testes de d20 e −6 m de deslocamento",
+  "−10 nos testes de d20 e −7,5 m de deslocamento",
+  "Morte"
+];
 export const SEM_DESLOCAMENTO = ["Agarrado", "Atordoado", "Contido", "Inconsciente", "Paralisado", "Petrificado"];
 
 export const nivelExaustao = ficha => Math.max(0, Math.min(6, Math.round(numero(ficha.exaust) ?? 0)));
+export const niveisExaustao = ficha => sistema(ficha) === "dnd55" ? NIVEIS_EXAUSTAO_2024 : NIVEIS_EXAUSTAO;
 
 export function condicoesAtivas(ficha) {
   const lidas = Array.isArray(ficha.cond) ? ficha.cond : [];
@@ -144,8 +160,12 @@ export function condicoesExtras(ficha) {
 
 export function vidaMaxima(ficha) {
   const base = numero(ficha.hpMax);
-  if (base === null || !ehDnd(ficha) || nivelExaustao(ficha) < 4) return base;
+  if (base === null || sistema(ficha) !== "dnd" || nivelExaustao(ficha) < 4) return base;
   return Math.floor(base / 2);
+}
+
+export function maximoBarra(ficha, barra) {
+  return numero(ficha[barra.max]) ?? barra.maxPadrao ?? null;
 }
 
 export function limitarVida(ficha, mudancas) {
@@ -171,6 +191,11 @@ export function deslocamento(ficha) {
   if (base === null) return null;
   const nivel = nivelExaustao(ficha);
   const causas = condicoesAtivas(ficha).filter(nome => SEM_DESLOCAMENTO.includes(nome));
+  if (sistema(ficha) === "dnd55" && nivel > 0) {
+    const reduzido = Math.max(0, Math.round((base - nivel * 1.5) * 2) / 2);
+    causas.push(`Exaustão ${nivel}`);
+    return { base, atual: causas.some(causa => !causa.startsWith("Exaustão")) ? 0 : reduzido, causas };
+  }
   if (nivel >= 5) causas.push(`Exaustão ${nivel}`);
   if (causas.length) return { base, atual: 0, causas };
   if (nivel >= 2) return { base, atual: Math.round(base * 5) / 10, causas: [`Exaustão ${nivel}`] };
@@ -252,7 +277,7 @@ export function marcasMojuba(ficha) {
 export function prepararImportacao(origem, tipo = "dnd") {
   const importado = {};
   if (typeof origem?.nome === "string" && origem.nome.trim()) importado.nome = origem.nome.trim();
-  for (const chave of ["hp", "hpMax", "temp", "ca", "desloc"]) {
+  for (const chave of ["hp", "hpMax", "temp", "ca", "desloc", "percepcao"]) {
     const valor = numero(origem?.[chave]);
     if (valor !== null) importado[chave] = valor;
   }
@@ -300,6 +325,7 @@ export function lerTextoMoirae(texto, sistemaAtual) {
   par("classe de armadura|ca", "ca");
   const desloc = /(?:^|[^a-z])(?:deslocamento|desloc\.?)\s*:?\s*(\d+(?:[.,]\d+)?)/.exec(limpo);
   if (desloc) achado.desloc = Number(desloc[1].replace(",", "."));
+  par("percepcao passiva|percepcao", "percepcao");
 
   const contexto = (id, termo) => sistemaAtual === id || limpo.includes(termo);
   if (contexto("tormenta", "tormenta")) par("pontos de mana|mana|pm", "pm", "pmMax");
@@ -337,7 +363,7 @@ function prepararFicha(origem) {
   }
   const modelo = SISTEMAS[tipo];
   const chaves = [
-    "hp", "hpMax", "temp", "ca",
+    "hp", "hpMax", "temp", "ca", "desloc", "percepcao",
     ...(modelo.trilhas || []).flatMap(({ chave, max }) => [chave, max]),
     ...(modelo.recursos || []).map(({ chave }) => chave),
     ...REGIOES.flatMap(({ chave }) => [chave, `${chave}Max`])

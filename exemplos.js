@@ -14,5 +14,5 @@ export const EXEMPLOS = {
   mutant: { sistema: "mutant", nome: "Krin", forca: 3, forcaMax: 5, agilidade: 4, agilidadeMax: 4, raciocinio: 2, raciocinioMax: 3, empatia: 2, empatiaMax: 2, mutacao: 3, podridao: 1 },
   livre: { sistema: "livre", nome: "Noa", hp: 11, hpMax: 15, recurso: 6, recursoMax: 10 },
   oblivio: { sistema: "oblivio", nome: "Ciro", cabeca: 0, cabecaMax: 6, torso: 5, torsoMax: 10, bracoE: 6, bracoEMax: 6, bracoD: 1, bracoDMax: 6, pernaE: 3, pernaEMax: 6, pernaD: 0, pernaDMax: 6 },
-  cthulhu: { sistema: "cthulhu", nome: "Helena", hp: 9, hpMax: 11, san: 55, pm: 10 }
+  cthulhu: { sistema: "cthulhu", nome: "Helena", hp: 9, hpMax: 11, san: 55, sanMax: 99, pm: 10, pmMax: 20 }
 };
